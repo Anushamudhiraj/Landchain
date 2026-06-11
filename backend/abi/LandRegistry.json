@@ -1,0 +1,188 @@
+[
+  {
+    "inputs": [],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "name": "landId", "type": "string" },
+      { "indexed": true, "name": "registeredBy", "type": "address" },
+      { "indexed": false, "name": "ipfsHash", "type": "string" }
+    ],
+    "name": "LandRegistered",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "name": "landId", "type": "string" },
+      { "indexed": true, "name": "from", "type": "address" },
+      { "indexed": true, "name": "to", "type": "address" }
+    ],
+    "name": "LandTransferred",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "name": "landId", "type": "string" },
+      { "indexed": true, "name": "leasedTo", "type": "address" }
+    ],
+    "name": "LandLeased",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "name": "landId", "type": "string" }
+    ],
+    "name": "LeaseRevoked",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "name": "landId", "type": "string" },
+      { "indexed": false, "name": "verifiedBy", "type": "address" }
+    ],
+    "name": "LandVerified",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      { "name": "landId", "type": "string" },
+      { "name": "_ownerName", "type": "string" },
+      { "name": "_ownerAddress", "type": "string" },
+      { "name": "_area", "type": "uint256" },
+      { "name": "_ipfsHash", "type": "string" },
+      { "name": "_merkleRoot", "type": "string" },
+      { "name": "_neighboringIds", "type": "string[]" }
+    ],
+    "name": "registerLand",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "name": "landId", "type": "string" }],
+    "name": "verifyLand",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "name": "landId", "type": "string" },
+      { "name": "newOwner", "type": "address" },
+      { "name": "newOwnerName", "type": "string" },
+      { "name": "newOwnerAddress", "type": "string" },
+      { "name": "txNote", "type": "string" }
+    ],
+    "name": "transferLand",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "name": "landId", "type": "string" },
+      { "name": "lessee", "type": "address" }
+    ],
+    "name": "leaseLand",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "name": "landId", "type": "string" }],
+    "name": "revokeLease",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "name": "landId", "type": "string" },
+      { "name": "newHash", "type": "string" },
+      { "name": "newMerkleRoot", "type": "string" }
+    ],
+    "name": "updateIPFSHash",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "name": "landId", "type": "string" }],
+    "name": "getLandRecord",
+    "outputs": [
+      {
+        "components": [
+          { "name": "landId", "type": "string" },
+          { "name": "ownerName", "type": "string" },
+          { "name": "ownerAddress", "type": "string" },
+          { "name": "area", "type": "uint256" },
+          { "name": "ipfsHash", "type": "string" },
+          { "name": "merkleRoot", "type": "string" },
+          { "name": "isLeased", "type": "bool" },
+          { "name": "leasedTo", "type": "address" },
+          { "name": "timestamp", "type": "uint256" },
+          { "name": "verified", "type": "bool" },
+          { "name": "neighboringIds", "type": "string[]" }
+        ],
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "name": "_owner", "type": "address" }],
+    "name": "getOwnerLands",
+    "outputs": [{ "name": "", "type": "string[]" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "name": "landId", "type": "string" }],
+    "name": "getTransferHistory",
+    "outputs": [
+      {
+        "components": [
+          { "name": "landId", "type": "string" },
+          { "name": "from", "type": "address" },
+          { "name": "to", "type": "address" },
+          { "name": "timestamp", "type": "uint256" },
+          { "name": "txNote", "type": "string" }
+        ],
+        "name": "",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getAllLandIds",
+    "outputs": [{ "name": "", "type": "string[]" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getTotalLands",
+    "outputs": [{ "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "owner",
+    "outputs": [{ "name": "", "type": "address" }],
+    "stateMutability": "view",
+    "type": "function"
+  }
+]

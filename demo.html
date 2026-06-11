@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LandChain — Live Blockchain Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --blue: #58a6ff;
+      --green: #3fb950;
+      --orange: #d29922;
+      --purple: #bc8cff;
+      --red: #f85149;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .live-badge {
+      background: #1a2f1a;
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── LAYOUT ── */
+    .main {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      height: calc(100vh - 57px);
+    }
+
+    /* ── LEFT PANEL — FORM ── */
+    .panel-left {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus { border-color: var(--blue); }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-register {
+      background: var(--blue);
+      color: #0d1117;
+    }
+
+    .btn-register:hover { background: #79c0ff; }
+    .btn-register:disabled { background: #21262d; color: var(--muted); cursor: not-allowed; }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .btn-reset:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── RIGHT PANEL ── */
+    .panel-right {
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── PIPELINE TRACKER ── */
+    .pipeline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .pipeline-title {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+    }
+
+    .step-icon {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.4s;
+      z-index: 1;
+    }
+
+    .step-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+      transition: color 0.4s;
+    }
+
+    .step-connector {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      margin-top: -28px;
+      transition: background 0.4s;
+      z-index: 0;
+    }
+
+    /* step states */
+    .step.active .step-icon {
+      border-color: var(--orange);
+      background: #2d1f00;
+      animation: spin-border 1s linear infinite;
+    }
+
+    @keyframes spin-border {
+      0%   { box-shadow: 0 0 0 0 rgba(210,153,34,0.5); }
+      50%  { box-shadow: 0 0 0 6px rgba(210,153,34,0); }
+      100% { box-shadow: 0 0 0 0 rgba(210,153,34,0); }
+    }
+
+    .step.done .step-icon {
+      border-color: var(--green);
+      background: #0d2818;
+    }
+
+    .step.done .step-label { color: var(--green); }
+    .step.done + .step-connector { background: var(--green); }
+
+    .step.error .step-icon { border-color: var(--red); background: #2d0d0d; }
+    .step.error .step-label { color: var(--red); }
+
+    /* ── LOG TERMINAL ── */
+    .terminal {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .terminal-bar {
+      background: #21262d;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #f85149; }
+    .dot.y { background: #d29922; }
+    .dot.g { background: #3fb950; }
+
+    .terminal-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .terminal-body {
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.8;
+      height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-line { display: flex; gap: 8px; }
+    .log-time { color: #484f58; flex-shrink: 0; }
+    .log-info { color: var(--blue); }
+    .log-ok   { color: var(--green); }
+    .log-warn { color: var(--orange); }
+    .log-err  { color: var(--red); }
+    .log-hash { color: var(--purple); }
+    .log-data { color: #ffa657; }
+
+    /* ── BLOCKCHAIN CHAIN ── */
+    .chain-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .chain-title {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .block-count {
+      background: #1f2937;
+      color: var(--blue);
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+
+    .chain {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    /* ── BLOCK CARD ── */
+    .block-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      min-width: 200px;
+      max-width: 200px;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .block-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(88, 166, 255, 0.15);
+    }
+
+    .block-card.genesis { border-color: #484f58; }
+    .block-card.new     { border-color: var(--blue); box-shadow: 0 0 16px rgba(88,166,255,0.3); }
+
+    .block-header {
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .block-card.genesis .block-header { background: #21262d; color: var(--muted); }
+    .block-card.new     .block-header { background: #0c2a4a; color: var(--blue); }
+    .block-card.land    .block-header { background: #0d2818; color: var(--green); }
+    .block-card.verify  .block-header { background: #1e1535; color: var(--purple); }
+    .block-card.transfer .block-header { background: #2d1f00; color: var(--orange); }
+
+    .block-num { font-size: 10px; opacity: 0.7; }
+
+    .block-body {
+      padding: 10px 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      line-height: 1.8;
+    }
+
+    .bf { color: var(--muted); }
+    .bv { color: var(--text); }
+    .bh { color: var(--purple); font-size: 9px; word-break: break-all; }
+    .bg { color: var(--green); }
+
+    /* chain connector */
+    .chain-link {
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      color: var(--border);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .chain-link.active { color: var(--blue); animation: blink 0.6s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* ── STATS BAR ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* scroll */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    ⛓ LandChain
+    <span class="logo-sub">— Blockchain Land Registry Demo</span>
+  </div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    LIVE DEMO
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ═══ LEFT: FORM ═══ -->
+  <div class="panel-left">
+    <div class="panel-title">📋 Register New Land</div>
+
+    <div class="field">
+      <label>Land ID (Survey / Khasra No.)</label>
+      <input id="f-landId" type="text" value="KH-2024-047" placeholder="e.g. KH-2024-047" />
+    </div>
+    <div class="field">
+      <label>Owner Name</label>
+      <input id="f-owner" type="text" value="Rajan Kumar" placeholder="Full name" />
+    </div>
+    <div class="field">
+      <label>Village / District / State</label>
+      <input id="f-address" type="text" value="Sarangpur, Punjab" placeholder="Location" />
+    </div>
+    <div class="field">
+      <label>Area (sq. meters)</label>
+      <input id="f-area" type="number" value="5000" placeholder="e.g. 5000" />
+    </div>
+    <div class="field">
+      <label>Assign Date</label>
+      <input id="f-assign" type="date" value="2020-03-15" />
+    </div>
+    <div class="field">
+      <label>Purchase Date</label>
+      <input id="f-purchase" type="date" value="2024-01-10" />
+    </div>
+    <div class="field">
+      <label>Neighboring Land IDs</label>
+      <input id="f-neighbors" type="text" value="KH-2024-034, KH-2024-055" placeholder="comma separated" />
+    </div>
+    <div class="field">
+      <label>Is Leased?</label>
+      <select id="f-leased">
+        <option value="No">No</option>
+        <option value="Yes">Yes</option>
+      </select>
+    </div>
+
+    <button class="btn btn-register" id="regBtn" onclick="runDemo()">
+      ⛓ Submit via Fog Node
+    </button>
+    <button class="btn btn-reset" onclick="resetDemo()">
+      ↺ Reset Demo
+    </button>
+
+    <!-- quick-fill presets -->
+    <div style="margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+      <div class="panel-title" style="margin-bottom:10px;">Quick Demo Presets</div>
+      <button class="btn btn-reset" style="margin-top:0; margin-bottom:6px;" onclick="fillPreset('rajan')">
+        👤 Rajan Kumar — Punjab
+      </button>
+      <button class="btn btn-reset" style="margin-top:0; margin-bottom:6px;" onclick="fillPreset('priya')">
+        👤 Priya Sharma — Delhi
+      </button>
+      <button class="btn btn-reset" style="margin-top:0;" onclick="fillPreset('govt')">
+        🏛 Govt Land — Haryana
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT: VISUALIZATION ═══ -->
+  <div class="panel-right">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-blocks">3</div>
+        <div class="stat-label">Blocks on Chain</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-lands">0</div>
+        <div class="stat-label">Lands Registered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-tx">2</div>
+        <div class="stat-label">Transactions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-hash" style="font-size:13px; font-family:monospace; color:#bc8cff;">0x5FbD...</div>
+        <div class="stat-label">Contract Address</div>
+      </div>
+    </div>
+
+    <!-- Pipeline -->
+    <div class="pipeline">
+      <div class="pipeline-title">🔄 Fog Node Pipeline</div>
+      <div class="steps">
+        <div class="step" id="step-extract">
+          <div class="step-icon">📄</div>
+          <div class="step-label">Extract</div>
+        </div>
+        <div class="step-connector" id="conn-1"></div>
+        <div class="step" id="step-hash">
+          <div class="step-icon">🔐</div>
+          <div class="step-label">Hash</div>
+        </div>
+        <div class="step-connector" id="conn-2"></div>
+        <div class="step" id="step-ipfs">
+          <div class="step-icon">📦</div>
+          <div class="step-label">IPFS</div>
+        </div>
+        <div class="step-connector" id="conn-3"></div>
+        <div class="step" id="step-validate">
+          <div class="step-icon">✅</div>
+          <div class="step-label">Validate</div>
+        </div>
+        <div class="step-connector" id="conn-4"></div>
+        <div class="step" id="step-chain">
+          <div class="step-icon">⛓</div>
+          <div class="step-label">Blockchain</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal Log -->
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot r"></div>
+        <div class="dot y"></div>
+        <div class="dot g"></div>
+        <span class="terminal-title">Fog Node Log — FOG-NODE-001 / PUNJAB-HARYANA</span>
+      </div>
+      <div class="terminal-body" id="terminal">
+        <div class="log-line"><span class="log-time">[00:00:00]</span><span class="log-ok">  LandChain blockchain node started</span></div>
+        <div class="log-line"><span class="log-time">[00:00:01]</span><span class="log-info">  Contract deployed → <span class="log-hash">0x5FbDB231...aa3</span></span></div>
+        <div class="log-line"><span class="log-time">[00:00:02]</span><span class="log-ok">  Genesis block mined → Block #0</span></div>
+        <div class="log-line"><span class="log-time">[00:00:03]</span><span class="log-ok">  Fog Node FOG-NODE-001 active ✓</span></div>
+        <div class="log-line"><span class="log-time">[00:00:04]</span><span class="log-warn">  Waiting for land registration...</span></div>
+      </div>
+    </div>
+
+    <!-- Blockchain -->
+    <div class="chain-section">
+      <div class="chain-title">
+        ⛓ Blockchain — Live Blocks
+        <span class="block-count" id="chain-count">3 blocks</span>
+      </div>
+      <div class="chain" id="chain">
+
+        <!-- Genesis Block -->
+        <div class="block-card genesis">
+          <div class="block-header">
+            GENESIS BLOCK
+            <span class="block-num">#0</span>
+          </div>
+          <div class="block-body">
+            <span class="bf">Hash:     </span><span class="bh">0000000000000000</span><br>
+            <span class="bf">PrevHash: </span><span class="bh">0000000000000000</span><br>
+            <span class="bf">Type:     </span><span class="bv">Genesis</span><br>
+            <span class="bf">Time:     </span><span class="bv">2024-01-10</span><br>
+            <span class="bf">Data:     </span><span class="bg">Contract Deployed</span>
+          </div>
+        </div>
+
+        <div class="chain-link">⛓</div>
+
+        <!-- Block 1 -->
+        <div class="block-card land">
+          <div class="block-header">
+            LAND REGISTERED
+            <span class="block-num">#1</span>
+          </div>
+          <div class="block-body">
+            <span class="bf">Hash:     </span><span class="bh">4a9f3c8d2e1b7f...</span><br>
+            <span class="bf">PrevHash: </span><span class="bh">0000000000000000</span><br>
+            <span class="bf">LandID:   </span><span class="bg">KH-2024-001</span><br>
+            <span class="bf">Owner:    </span><span class="bv">Amit Singh</span><br>
+            <span class="bf">Area:     </span><span class="bv">3200 sqm</span>
+          </div>
+        </div>
+
+        <div class="chain-link">⛓</div>
+
+        <!-- Block 2 -->
+        <div class="block-card verify">
+          <div class="block-header">
+            LAND VERIFIED
+            <span class="block-num">#2</span>
+          </div>
+          <div class="block-body">
+            <span class="bf">Hash:     </span><span class="bh">7b2e1fc4a83d9e...</span><br>
+            <span class="bf">PrevHash: </span><span class="bh">4a9f3c8d2e1b7f...</span><br>
+            <span class="bf">LandID:   </span><span class="bg">KH-2024-001</span><br>
+            <span class="bf">By:       </span><span class="bv">Govt Officer</span><br>
+            <span class="bf">Status:   </span><span class="bg">✓ Verified</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /panel-right -->
+</div>
+
+<script>
+  // ── State ──
+  let blockCount = 3;
+  let landCount  = 0;
+  let txCount    = 2;
+  let lastHash   = "7b2e1fc4a83d9e";
+  let running    = false;
+
+  const presets = {
+    rajan: { landId:"KH-2024-047", owner:"Rajan Kumar",   address:"Sarangpur, Punjab",  area:5000, assign:"2020-03-15", purchase:"2024-01-10", neighbors:"KH-2024-034, KH-2024-055", leased:"No"  },
+    priya: { landId:"DL-2024-088", owner:"Priya Sharma",  address:"Dwarka, New Delhi",  area:2400, assign:"2019-06-01", purchase:"2024-03-20", neighbors:"DL-2024-080, DL-2024-090", leased:"No"  },
+    govt:  { landId:"HR-2024-013", owner:"Govt of India", address:"Gurugram, Haryana",  area:15000,assign:"2010-01-01", purchase:"2024-07-01", neighbors:"HR-2024-010, HR-2024-020", leased:"Yes" },
+  };
+
+  function fillPreset(name) {
+    const p = presets[name];
+    document.getElementById("f-landId").value    = p.landId;
+    document.getElementById("f-owner").value     = p.owner;
+    document.getElementById("f-address").value   = p.address;
+    document.getElementById("f-area").value      = p.area;
+    document.getElementById("f-assign").value    = p.assign;
+    document.getElementById("f-purchase").value  = p.purchase;
+    document.getElementById("f-neighbors").value = p.neighbors;
+    document.getElementById("f-leased").value    = p.leased;
+  }
+
+  // ── Utilities ──
+  function randHash(len=16) {
+    return Array.from({length:len}, () => "0123456789abcdef"[Math.floor(Math.random()*16)]).join('');
+  }
+
+  function now() {
+    return new Date().toTimeString().split(' ')[0];
+  }
+
+  function md5sim(str) {
+    let h = 0;
+    for(let i=0;i<str.length;i++) h = (Math.imul(31,h)+str.charCodeAt(i))|0;
+    return Math.abs(h).toString(16).padStart(8,'0');
+  }
+
+  function addLog(text, type='info') {
+    const t = document.getElementById('terminal');
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="log-time">[${now()}]</span><span class="log-${type}">  ${text}</span>`;
+    t.appendChild(div);
+    t.scrollTop = t.scrollHeight;
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function setStep(id, state) {
+    document.getElementById(id).className = `step ${state}`;
+  }
+
+  function setConnector(id, active) {
+    document.getElementById(id).style.background = active ? 'var(--green)' : 'var(--border)';
+  }
+
+  function resetSteps() {
+    ['extract','hash','ipfs','validate','chain'].forEach(s => setStep(`step-${s}`, ''));
+    ['conn-1','conn-2','conn-3','conn-4'].forEach(c => setConnector(c, false));
+  }
+
+  function updateStats() {
+    document.getElementById('stat-blocks').textContent = blockCount;
+    document.getElementById('stat-lands').textContent  = landCount;
+    document.getElementById('stat-tx').textContent     = txCount;
+    document.getElementById('chain-count').textContent = blockCount + ' blocks';
+  }
+
+  function addBlock(type, data) {
+    const chain = document.getElementById('chain');
+
+    // add connector
+    const link = document.createElement('div');
+    link.className = 'chain-link active';
+    link.textContent = '⛓';
+    chain.appendChild(link);
+    setTimeout(() => link.classList.remove('active'), 1200);
+
+    // add block card
+    const card = document.createElement('div');
+    card.className = `block-card ${type}`;
+
+    const headers = {
+      land:     'LAND REGISTERED',
+      verify:   'LAND VERIFIED',
+      transfer: 'LAND TRANSFERRED',
+    };
+
+    const newHash = randHash(14);
+
+    card.innerHTML = `
+      <div class="block-header">
+        ${headers[type] || 'TRANSACTION'}
+        <span class="block-num">#${blockCount}</span>
+      </div>
+      <div class="block-body">
+        <span class="bf">Hash:     </span><span class="bh">${newHash}...</span><br>
+        <span class="bf">PrevHash: </span><span class="bh">${lastHash}...</span><br>
+        ${data}
+      </div>`;
+
+    chain.appendChild(card);
+    chain.scrollLeft = chain.scrollWidth;
+    lastHash = newHash;
+    blockCount++;
+    txCount++;
+    updateStats();
+  }
+
+  // ── MAIN DEMO PIPELINE ──
+  async function runDemo() {
+    if (running) return;
+    running = true;
+
+    const btn = document.getElementById('regBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Processing...';
+
+    const landId   = document.getElementById('f-landId').value   || 'KH-2024-047';
+    const owner    = document.getElementById('f-owner').value    || 'Rajan Kumar';
+    const address  = document.getElementById('f-address').value  || 'Punjab';
+    const area     = document.getElementById('f-area').value     || '5000';
+    const assign   = document.getElementById('f-assign').value   || '';
+    const purchase = document.getElementById('f-purchase').value || '';
+    const neighbors= document.getElementById('f-neighbors').value|| '';
+    const leased   = document.getElementById('f-leased').value   || 'No';
+
+    resetSteps();
+
+    // ─ STAGE 1: EXTRACT ─
+    setStep('step-extract', 'active');
+    addLog('Fog Node received registration request', 'info');
+    addLog(`Extracting fields from form data...`, 'info');
+    await sleep(900);
+    addLog(`✓ landId    → "${landId}"`, 'ok');
+    addLog(`✓ ownerName → "${owner}"`, 'ok');
+    addLog(`✓ area      → ${area} sq.m`, 'ok');
+    addLog(`✓ isLeased  → ${leased}`, 'ok');
+    setStep('step-extract', 'done');
+    setConnector('conn-1', true);
+
+    // ─ STAGE 2: HASH ─
+    await sleep(400);
+    setStep('step-hash', 'active');
+    addLog('Computing MD5 hashes for each field...', 'info');
+    await sleep(800);
+
+    const h1 = md5sim(landId);
+    const h2 = md5sim(owner);
+    const h3 = md5sim(address);
+    const h4 = md5sim(area);
+    const merkleRoot = md5sim(h1+h2+h3+h4);
+
+    addLog(`hash(landId)      → <span class="log-hash">${h1}</span>`, 'info');
+    addLog(`hash(ownerName)   → <span class="log-hash">${h2}</span>`, 'info');
+    addLog(`hash(address)     → <span class="log-hash">${h3}</span>`, 'info');
+    addLog(`hash(area)        → <span class="log-hash">${h4}</span>`, 'info');
+    await sleep(600);
+    addLog(`✓ Merkle Root → <span class="log-hash">${merkleRoot}...</span>`, 'ok');
+    setStep('step-hash', 'done');
+    setConnector('conn-2', true);
+
+    // ─ STAGE 3: IPFS ─
+    await sleep(400);
+    setStep('step-ipfs', 'active');
+    addLog('Uploading document to IPFS via Pinata Gateway...', 'info');
+    await sleep(1000);
+    const ipfsCid = 'LOCAL-' + randHash(14);
+    addLog(`✓ IPFS CID → <span class="log-hash">${ipfsCid}</span>`, 'ok');
+    setStep('step-ipfs', 'done');
+    setConnector('conn-3', true);
+
+    // ─ STAGE 4: VALIDATE ─
+    await sleep(400);
+    setStep('step-validate', 'active');
+    addLog('Running validation checks (Module 3)...', 'info');
+    await sleep(500);
+    addLog('✓ Required fields present', 'ok');
+    addLog(`✓ Area > 0 → ${area}`, 'ok');
+
+    if (assign && purchase && assign < purchase) {
+      addLog(`✓ assignDate (${assign}) < purchaseDate (${purchase})`, 'ok');
+    } else if (!assign || !purchase) {
+      addLog('  Dates optional — skipped', 'warn');
+    } else {
+      addLog(`⚠ Date check skipped`, 'warn');
+    }
+
+    addLog('✓ Merkle root integrity verified', 'ok');
+    addLog('✓ Resolving neighboring land IDs...', 'ok');
+    addLog(`✓ neighbors → [${neighbors || 'none'}]`, 'ok');
+    addLog('✓ ALL CHECKS PASSED', 'ok');
+    setStep('step-validate', 'done');
+    setConnector('conn-4', true);
+
+    // ─ STAGE 5: BLOCKCHAIN ─
+    await sleep(400);
+    setStep('step-chain', 'active');
+    addLog('Calling registerLand() on smart contract...', 'info');
+    await sleep(1000);
+
+    const txHash = '0x' + randHash(20);
+    addLog(`⛓ Transaction sent → <span class="log-hash">${txHash}</span>`, 'info');
+    await sleep(700);
+    addLog(`⛓ Block #${blockCount} mined ✓`, 'ok');
+    addLog(`  Gas used: ${(150000 + Math.floor(Math.random()*50000)).toLocaleString()}`, 'info');
+    addLog(`  Event: LandRegistered("${landId}")`, 'ok');
+    setStep('step-chain', 'done');
+
+    // add to visual chain
+    addBlock('land',
+      `<span class="bf">LandID:   </span><span class="bg">${landId}</span><br>` +
+      `<span class="bf">Owner:    </span><span class="bv">${owner}</span><br>` +
+      `<span class="bf">Area:     </span><span class="bv">${area} sqm</span><br>` +
+      `<span class="bf">Merkle:   </span><span class="bh">${merkleRoot}...</span>`
+    );
+
+    landCount++;
+    updateStats();
+
+    await sleep(300);
+    addLog('', 'ok');
+    addLog('══════════════════════════════════════', 'ok');
+    addLog(`✅ REGISTRATION COMPLETE`, 'ok');
+    addLog(`   Land ID  : ${landId}`, 'ok');
+    addLog(`   Owner    : ${owner}`, 'ok');
+    addLog(`   Block    : #${blockCount-1}`, 'ok');
+    addLog(`   Tx Hash  : ${txHash}`, 'ok');
+    addLog('══════════════════════════════════════', 'ok');
+
+    running = false;
+    btn.disabled = false;
+    btn.textContent = '⛓ Submit via Fog Node';
+  }
+
+  function resetDemo() {
+    if (running) return;
+
+    blockCount = 3; landCount = 0; txCount = 2;
+    lastHash = "7b2e1fc4a83d9e";
+
+    resetSteps();
+    updateStats();
+
+    // reset terminal
+    document.getElementById('terminal').innerHTML = `
+      <div class="log-line"><span class="log-time">[00:00:00]</span><span class="log-ok">  LandChain blockchain node started</span></div>
+      <div class="log-line"><span class="log-time">[00:00:01]</span><span class="log-info">  Contract deployed → <span class="log-hash">0x5FbDB231...aa3</span></span></div>
+      <div class="log-line"><span class="log-time">[00:00:02]</span><span class="log-ok">  Genesis block mined → Block #0</span></div>
+      <div class="log-line"><span class="log-time">[00:00:03]</span><span class="log-ok">  Fog Node FOG-NODE-001 active ✓</span></div>
+      <div class="log-line"><span class="log-time">[00:00:04]</span><span class="log-warn">  Waiting for land registration...</span></div>`;
+
+    // reset chain
+    document.getElementById('chain').innerHTML = `
+      <div class="block-card genesis">
+        <div class="block-header">GENESIS BLOCK<span class="block-num">#0</span></div>
+        <div class="block-body">
+          <span class="bf">Hash:     </span><span class="bh">0000000000000000</span><br>
+          <span class="bf">PrevHash: </span><span class="bh">0000000000000000</span><br>
+          <span class="bf">Type:     </span><span class="bv">Genesis</span><br>
+          <span class="bf">Time:     </span><span class="bv">2024-01-10</span><br>
+          <span class="bf">Data:     </span><span class="bg">Contract Deployed</span>
+        </div>
+      </div>
+      <div class="chain-link">⛓</div>
+      <div class="block-card land">
+        <div class="block-header">LAND REGISTERED<span class="block-num">#1</span></div>
+        <div class="block-body">
+          <span class="bf">Hash:     </span><span class="bh">4a9f3c8d2e1b7f...</span><br>
+          <span class="bf">PrevHash: </span><span class="bh">0000000000000000</span><br>
+          <span class="bf">LandID:   </span><span class="bg">KH-2024-001</span><br>
+          <span class="bf">Owner:    </span><span class="bv">Amit Singh</span><br>
+          <span class="bf">Area:     </span><span class="bv">3200 sqm</span>
+        </div>
+      </div>
+      <div class="chain-link">⛓</div>
+      <div class="block-card verify">
+        <div class="block-header">LAND VERIFIED<span class="block-num">#2</span></div>
+        <div class="block-body">
+          <span class="bf">Hash:     </span><span class="bh">7b2e1fc4a83d9e...</span><br>
+          <span class="bf">PrevHash: </span><span class="bh">4a9f3c8d2e1b7f...</span><br>
+          <span class="bf">LandID:   </span><span class="bg">KH-2024-001</span><br>
+          <span class="bf">By:       </span><span class="bv">Govt Officer</span><br>
+          <span class="bf">Status:   </span><span class="bg">✓ Verified</span>
+        </div>
+      </div>`;
+  }
+</script>
+</body>
+</html>

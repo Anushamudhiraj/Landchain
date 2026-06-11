@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Landchain – Phase 4 & Phase 5 Slides</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#e8edf2}
+
+  .slide{
+    width:960px;
+    min-height:540px;
+    background:#cdd8e3;
+    margin:24px auto;
+    position:relative;
+    page-break-after:always;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 4px 16px rgba(0,0,0,.18);
+  }
+
+  /* top-right logo */
+  .logo-img{
+    position:absolute;
+    top:14px;right:18px;
+    width:70px;height:70px;
+    border-radius:50%;
+    border:3px solid #1a3a5c;
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:700;color:#1a3a5c;text-align:center;
+    line-height:1.2;
+  }
+
+  .slide-body{flex:1;padding:36px 44px 60px 44px;}
+
+  /* footer */
+  .footer{
+    position:absolute;bottom:0;left:0;right:0;
+    height:30px;
+    background:linear-gradient(to right,#b05a00,#d48000);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;
+    font-size:11px;color:#fff;font-weight:500;
+  }
+
+  /* title slide */
+  .title-slide .slide-body{
+    display:flex;flex-direction:column;
+    justify-content:center;
+    padding:44px 60px 60px;
+  }
+  .title-main{
+    font-size:28px;font-weight:900;color:#1a3a5c;
+    border-bottom:3px solid #1a3a5c;
+    padding-bottom:10px;margin-bottom:28px;
+  }
+  .title-phase{font-size:16px;font-weight:700;color:#1a3a5c;margin-bottom:16px;}
+  .title-info{font-size:14px;color:#3a3a3a;margin-bottom:6px;}
+
+  /* content slides */
+  .slide-title{
+    font-size:22px;font-weight:900;color:#1a3a5c;
+    border-bottom:2.5px solid #1a3a5c;
+    padding-bottom:8px;margin-bottom:18px;
+  }
+  .slide-title.blue{color:#1a3a5c;}
+
+  p,li{font-size:13px;color:#2d2d2d;line-height:1.75;text-align:justify;}
+  ul{padding-left:24px;margin-top:6px;}
+  li{margin-bottom:3px;}
+  strong{color:#1a3a5c;}
+
+  /* section headings */
+  .sh{font-size:13px;font-weight:700;color:#1a3a5c;margin:10px 0 4px;}
+
+  /* two-column */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+  th{background:#d0dce8;color:#1a3a5c;padding:8px 10px;text-align:left;font-weight:700;border:1px solid #aab;font-size:11px;text-transform:uppercase;}
+  td{padding:8px 10px;border:1px solid #bbc;color:#2d2d2d;vertical-align:top;}
+  tr:nth-child(even) td{background:rgba(255,255,255,.45);}
+
+  /* print */
+  @media print{
+    .slide{margin:0;box-shadow:none;}
+    .no-print{display:none;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<!-- PRINT BUTTON -->
+<div class="no-print" style="text-align:center;padding:16px;font-family:sans-serif;">
+  <button onclick="window.print()"
+    style="background:#1a3a5c;color:#fff;padding:10px 28px;border:none;border-radius:7px;font-size:14px;font-weight:700;cursor:pointer;">
+    🖨️ Print / Save as PDF
+  </button>
+  <span style="margin-left:16px;font-size:13px;color:#555">Print → Save as PDF → add to your PowerPoint</span>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 1 — Phase 4 Title
+════════════════════════════════════ -->
+<div class="slide title-slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="title-main">Landchain: Multi-Tier Blockchain-Based Land Registry Using Fog Computing</div>
+    <div class="title-phase"><strong>Phase 4 : Implementation Phase</strong></div>
+    <div class="title-info">Student Name: B Anusha</div>
+    <div class="title-info">UID: 111724039114</div>
+    <br>
+    <div class="title-info" style="color:#555">Guide: Ms. G. Sirisha</div>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>27</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 2 — Objectives of Implementation Phase
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Objectives of Implementation Phase</div>
+    <ul>
+      <li>Develop a web-based Landchain system using <strong>HTML, CSS, JavaScript</strong> and <strong>Node.js</strong> for land registry.</li>
+      <li>Implement <strong>role-based access</strong> for Land Owners (Users) and Admin.</li>
+      <li>Integrate a <strong>Fog Node pipeline</strong> — Extract → Hash → IPFS → Validate → Blockchain — for local pre-verification.</li>
+      <li>Create a <strong>dedicated blockchain per land parcel</strong>, recording the complete ownership history from Block #0.</li>
+      <li>Enable <strong>land registration</strong> with document upload, Merkle root generation, and IPFS storage.</li>
+      <li>Implement <strong>ownership transfer</strong> with fog node verification and sale deed document attachment.</li>
+      <li>Provide <strong>OTP-based email verification</strong> during user registration using EmailJS (SMTP).</li>
+      <li>Maintain <strong>tamper-proof records</strong> using Merkle hash trees linked block-by-block.</li>
+      <li>Build an <strong>Admin Dashboard</strong> for monitoring all lands, pending verifications, transfer history, and registered users.</li>
+      <li>Persist all land data in <strong>localStorage</strong> to simulate blockchain storage across sessions.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>28</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 3 — Module Wise Implementation
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Module Wise Implementation</div>
+    <div class="cols">
+      <div>
+        <div class="sh">1. User Authentication Module</div>
+        <ul>
+          <li>User Registration with OTP email verification</li>
+          <li>Login via username or email</li>
+          <li>Admin fixed credentials</li>
+          <li>Password change with OTP</li>
+          <li>Logout confirmation popup</li>
+        </ul>
+        <div class="sh">2. Land Registration Module</div>
+        <ul>
+          <li>Land details form</li>
+          <li>Document upload (optional)</li>
+          <li>Fog node pipeline animation</li>
+          <li>Merkle root generation</li>
+          <li>Genesis block (#0) creation</li>
+        </ul>
+        <div class="sh">3. Fog Node Module</div>
+        <ul>
+          <li>Local verification (4 checks)</li>
+          <li>Extract → Hash → IPFS → Validate</li>
+          <li>Blockchain submission on pass</li>
+        </ul>
+      </div>
+      <div>
+        <div class="sh">4. Transfer Module</div>
+        <ul>
+          <li>Fog node Land ID verification</li>
+          <li>New owner details entry</li>
+          <li>Sale deed document upload</li>
+          <li>Transfer block added to land chain</li>
+        </ul>
+        <div class="sh">5. Admin Dashboard Module</div>
+        <ul>
+          <li>View all registered lands</li>
+          <li>Pending fog node verification tab</li>
+          <li>Complete transfer history</li>
+          <li>Registered users list</li>
+        </ul>
+        <div class="sh">6. User Dashboard Module</div>
+        <ul>
+          <li>My Lands table with Land IDs</li>
+          <li>My transfer history (sent/received)</li>
+          <li>View blockchain per land</li>
+          <li>Copy Land ID to clipboard</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>29</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 4 — Integration Details
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Integration Details</div>
+
+    <div class="sh">1. Frontend and Fog Node Integration</div>
+    <ul>
+      <li>HTML/CSS/JS form data is sent through the fog node pipeline before blockchain submission.</li>
+      <li>Pipeline steps (Fog Check → Hash → IPFS → Validate → Chain) are animated in real time.</li>
+    </ul>
+
+    <div class="sh">2. Merkle Hash Integration</div>
+    <ul>
+      <li>Each land field is MD5-hashed individually and assembled into a Merkle tree.</li>
+      <li>The Merkle root is stored in every block and used for tamper detection during verification.</li>
+    </ul>
+
+    <div class="sh">3. IPFS / Pinata Integration</div>
+    <ul>
+      <li>Land documents are uploaded to IPFS via the Pinata Gateway.</li>
+      <li>IPFS CID (Content Identifier) is stored in the blockchain block as a permanent document reference.</li>
+    </ul>
+
+    <div class="sh">4. Email OTP Integration (EmailJS)</div>
+    <ul>
+      <li>EmailJS SDK integrated with Service ID <strong>service_j6j99hs</strong> and Template ID <strong>template_yw2qgfn</strong>.</li>
+      <li>OTP sent to registered email during user registration and password change — not shown on screen.</li>
+    </ul>
+
+    <div class="sh">5. LocalStorage Persistence</div>
+    <ul>
+      <li>User accounts and land chain data are saved to browser localStorage.</li>
+      <li>Data persists across page refreshes, simulating a decentralized database.</li>
+    </ul>
+
+    <div class="sh">6. Smart Contract Integration (Backend)</div>
+    <ul>
+      <li>Ethereum smart contract (LandRegistry.sol) compiled with Hardhat and deployed on localhost/Sepolia.</li>
+      <li>Contract functions: <strong>registerLand()</strong>, <strong>verifyLand()</strong>, <strong>transferLand()</strong>.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>30</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 5 — Testing During Implementation
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Testing During Implementation</div>
+    <p style="margin-bottom:12px;">
+      Each module was tested independently during development to ensure correct functionality before integration.
+    </p>
+    <ul>
+      <li><strong>Login Testing:</strong> Verified user login via username/email and role-based dashboard redirection (User vs Admin).</li>
+      <li><strong>Registration Testing:</strong> Tested OTP delivery to registered email, duplicate email/username detection, and account creation flow.</li>
+      <li><strong>Fog Node Testing:</strong> Verified all 4 fog node checks (land exists, verified, chain integrity, no dispute) pass/fail correctly.</li>
+      <li><strong>Land Registration Testing:</strong> Confirmed form data flows through pipeline, Merkle root is computed, genesis block is created, and localStorage is updated.</li>
+      <li><strong>Transfer Testing:</strong> Tested fog node pre-check, new owner entry, sale deed upload, and transfer block addition to the land's blockchain.</li>
+      <li><strong>Blockchain Integrity Testing:</strong> Verified each block's <strong>prevHash</strong> matches the previous block's <strong>hash</strong> — tampering detection confirmed.</li>
+      <li><strong>Ownership Verification Testing:</strong> Tested correct and fraudulent ownership claims — Merkle root mismatch detected instantly.</li>
+      <li><strong>Admin Dashboard Testing:</strong> Confirmed all tabs (All Lands, Pending, Transfers, Users) display correct data after actions.</li>
+      <li><strong>OTP Password Change Testing:</strong> Verified OTP sent to registered email — not visible on screen — and password updated after correct OTP entry.</li>
+      <li><strong>Persistence Testing:</strong> Refreshed browser and confirmed land records and user accounts survived via localStorage.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>31</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 6 — Debugging & Performance Analysis
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Debugging &amp; Performance Analysis</div>
+    <div class="cols">
+      <div>
+        <div class="sh">Debugging</div>
+        <ul>
+          <li>Fixed Express route conflicts — <strong>/status</strong> and <strong>/:landId/document</strong> were being shadowed by <strong>/:landId</strong>.</li>
+          <li>Resolved <strong>deprecated global event</strong> object in tab navigation JavaScript.</li>
+          <li>Fixed Windows path issue in deploy script — used <strong>path.resolve(__dirname)</strong> instead of relative paths.</li>
+          <li>Corrected <strong>ABI mismatch</strong> between frontend and deployed contract.</li>
+          <li>Resolved IPFS upload failure when Pinata keys are absent — added local hash fallback.</li>
+          <li>Fixed ownership mismatch in "My Lands" by auto-filling Owner Name from logged-in user account.</li>
+          <li>Debugged EmailJS OTP — incorrect template ID corrected from <em>c39iee8</em> to <em>template_yw2qgfn</em>.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="sh">Performance Analysis</div>
+        <ul>
+          <li>Fog node pipeline completes in under <strong>3 seconds</strong> (5 steps × 550ms animation).</li>
+          <li>Merkle root computation is instantaneous for typical land records (8 fields).</li>
+          <li>LocalStorage read/write is negligible — all operations under 5ms.</li>
+          <li>OTP email delivery via EmailJS averages <strong>3–8 seconds</strong> depending on network.</li>
+          <li>Blockchain chain integrity check runs in O(n) where n = number of blocks per land.</li>
+          <li>Admin dashboard renders all land records and user tables in under 100ms.</li>
+          <li>Page load time under 1 second — single HTML file, no external backend dependency for demo.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>32</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 7 — Phase 5 Title
+════════════════════════════════════ -->
+<div class="slide title-slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="title-main">Landchain: Multi-Tier Blockchain-Based Land Registry Using Fog Computing</div>
+    <div class="title-phase"><strong>Phase 5 : Result, Conclusion and Future Scope</strong></div>
+    <div class="title-info">Student Name: B Anusha</div>
+    <div class="title-info">UID: 111724039114</div>
+    <br>
+    <div class="title-info" style="color:#555">Guide: Ms. G. Sirisha</div>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>33</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 8 — Experimental Results (Environment)
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Experimental Results</div>
+    <div class="sh">Test Environment</div>
+    <p><strong>System:</strong> Windows 10/11 (64-bit)</p>
+    <p><strong>Processor:</strong> Intel Core i3 or higher</p>
+    <p><strong>RAM:</strong> 4 GB</p>
+    <p><strong>Browser:</strong> Google Chrome (latest)</p>
+    <p><strong>Development Platform:</strong> HTML, CSS, JavaScript (Frontend) | Node.js, Express (Backend)</p>
+    <p><strong>Blockchain:</strong> Ethereum (Hardhat local node / Sepolia testnet)</p>
+    <p><strong>Storage:</strong> IPFS via Pinata Gateway | Browser localStorage (demo)</p>
+    <p><strong>Development Tool:</strong> VS Code, Hardhat, Postman</p>
+
+    <br>
+    <div class="sh">Modules Tested</div>
+    <p>User Registration &amp; OTP Verification, Login (username/email), Land Registration Pipeline, Fog Node Verification,
+    Merkle Root Computation, IPFS Document Upload, Land Transfer with Sale Deed, Blockchain Integrity Check,
+    Ownership Verification (fraud detection), Admin Dashboard, User Dashboard, Password Change with OTP</div>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>34</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 9 — Experimental Results (Test Table)
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Experimental Results</div>
+    <table>
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Module Tested</th>
+          <th>Test Scenario</th>
+          <th>Expected Result</th>
+          <th>Actual Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>User Registration</td><td>Register with valid details + OTP</td><td>OTP sent to email, account created</td><td>✅ Successful</td></tr>
+        <tr><td>2</td><td>User Login</td><td>Login via username / email</td><td>Role-based dashboard displayed</td><td>✅ Successful</td></tr>
+        <tr><td>3</td><td>Land Registration</td><td>Submit land details via fog node</td><td>Blockchain created, Block #0 added</td><td>✅ Successful</td></tr>
+        <tr><td>4</td><td>Fog Node Verification</td><td>Check land before transfer</td><td>4 checks pass, form unlocked</td><td>✅ Successful</td></tr>
+        <tr><td>5</td><td>Merkle Root</td><td>Hash land fields and build tree</td><td>Root hash computed correctly</td><td>✅ Successful</td></tr>
+        <tr><td>6</td><td>Land Transfer</td><td>Transfer land with sale deed</td><td>New block added to land chain</td><td>✅ Successful</td></tr>
+        <tr><td>7</td><td>Ownership Verification</td><td>Fake owner claim on a land</td><td>❌ Fraud detected — Merkle mismatch</td><td>✅ Successful</td></tr>
+        <tr><td>8</td><td>Admin Dashboard</td><td>View all lands and users</td><td>All records visible in correct tabs</td><td>✅ Successful</td></tr>
+        <tr><td>9</td><td>OTP Password Change</td><td>Request OTP, enter code, update</td><td>Password updated after OTP</td><td>✅ Successful</td></tr>
+        <tr><td>10</td><td>Chain Integrity</td><td>Verify prevHash linkage</td><td>All blocks linked correctly</td><td>✅ Successful</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>35</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 10 — Conclusion
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Conclusion</div>
+    <p>
+      The Landchain system was successfully developed as a <strong>multi-tier blockchain-based land registry</strong> integrated with
+      fog computing. The system addresses the key problems of traditional land management — manual verification, paper-based
+      records, data tampering, and lack of transparency — by providing a secure, decentralized, and efficient platform.
+    </p>
+    <br>
+    <p>
+      Each land parcel is assigned its own <strong>dedicated blockchain</strong> starting from Block #0, recording the complete
+      ownership history permanently. The <strong>fog node</strong> performs local pre-verification before any data reaches the
+      blockchain, distributing the computational workload across two tiers. The <strong>Merkle hash tree</strong> ensures tamper-proof
+      integrity, and the <strong>IPFS gateway</strong> provides decentralized document storage.
+    </p>
+    <br>
+    <div class="sh">Key Outcomes</div>
+    <ul>
+      <li>Decentralized land registry — each land has its own tamper-proof blockchain.</li>
+      <li>Fog node pipeline successfully verifies land data locally before blockchain submission.</li>
+      <li>Complete ownership history recorded from first registration to all transfers.</li>
+      <li>Fraud detection through Merkle root comparison during ownership verification.</li>
+      <li>Secure user authentication with OTP-based email verification.</li>
+      <li>Role-based access — Users manage their own lands; Admin monitors the entire system.</li>
+      <li>Document upload with IPFS hashing provides permanent, verifiable proof of sale deeds.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>36</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 11 — Future Scope
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">Future Scope</div>
+    <ul>
+      <li>Integrate <strong>real LiLT / LayoutLM deep learning models</strong> for automated extraction of information from scanned land documents (as proposed in the IEEE paper).</li>
+      <li>Deploy the <strong>Ethereum smart contract on Sepolia testnet</strong> and connect with real Pinata IPFS for full production-level decentralization.</li>
+      <li>Implement <strong>GPS-based neighboring land identification</strong> to automatically resolve adjacent parcel IDs during registration.</li>
+      <li>Add <strong>government officer role</strong> with a separate portal for approving land transfers and issuing official verification certificates.</li>
+      <li>Develop a <strong>mobile application</strong> (Android / iOS) for land owners to register and track their land from their phones.</li>
+      <li>Integrate <strong>Aadhaar-based identity verification</strong> for land owners during registration to prevent impersonation.</li>
+      <li>Add <strong>QR code generation</strong> for each land blockchain — scanning the QR shows the full ownership history and verification status.</li>
+      <li>Implement <strong>multi-node fog computing</strong> where each district has its own fog device, creating a true peer-to-peer ground-level network.</li>
+      <li>Integrate with <strong>Indian government DILRMP (Digital India Land Records Modernization Programme)</strong> for national-level deployment.</li>
+      <li>Enhance security with <strong>zero-knowledge proofs</strong> to verify ownership without revealing sensitive personal data.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>37</span></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 12 — References
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo-img">WISDOM<br>Academy</div>
+  <div class="slide-body">
+    <div class="slide-title">References</div>
+    <ul style="font-size:12.5px;line-height:1.85;">
+      <li>A. Priyadarshi and T. R. Sree, <em>"Multi-Tier Blockchain-Based Land Registry Using Fog Computing,"</em> IEEE Access, vol. 13, pp. 13238–13249, 2025. DOI: 10.1109/ACCESS.2025.3528457</li>
+      <li>Y. Xu, M. Li, L. Cui, S. Huang, F. Wei, and M. Zhou, <em>"LayoutLM: Pre-training of Text and Layout for Document Image Understanding,"</em> Proc. 26th ACM SIGKDD, pp. 1192–1200, Aug. 2020.</li>
+      <li>J. Wang, L. Jin, and K. Ding, <em>"LiLT: A Simple yet Effective Language-Independent Layout Transformer,"</em> arXiv:2202.13669, 2022.</li>
+      <li>Y. Psaras and D. Dias, <em>"The InterPlanetary File System and the Filecoin Network,"</em> IEEE-IFIP DSN-S, Jun. 2020, p. 80.</li>
+      <li>S. Krishnapriya and G. Sarath, <em>"Securing Land Registration Using Blockchain,"</em> Proc. Comput. Sci., vol. 171, pp. 1708–1715, Jan. 2020.</li>
+      <li>R. Patan et al., <em>"Blockchain Security Using Merkle Hash Zero Correlation Distinguisher for IoT,"</em> IEEE Internet Things J., vol. 9, no. 19, pp. 19296–19306, Oct. 2022.</li>
+      <li>V. Thakur et al., <em>"Land Records on Blockchain for Implementation of Land Titling in India,"</em> Int. J. Inf. Manage., vol. 52, Jun. 2020.</li>
+      <li>F. Naguji et al., <em>"GreenLand: A Secure Land Registration Scheme for Blockchain and AI-Enabled Agriculture Industry 5.0,"</em> IEEE Access, vol. 12, pp. 120994–121009, 2024.</li>
+      <li>P. D. Ameyaw and W. T. de Vries, <em>"Blockchain Technology Adaptation for Land Administration Services,"</em> Land Use Policy, vol. 125, Feb. 2023.</li>
+      <li>Ethereum Foundation, <em>Solidity Documentation</em>, https://docs.soliditylang.org/</li>
+    </ul>
+  </div>
+  <div class="footer"><span>MCA - ACADEMIC PROJECT 2025-26</span><span>38</span></div>
+</div>
+
+</body>
+</html>

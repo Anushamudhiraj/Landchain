@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LandChain — Blockchain Land Registry</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh}
+
+/* HEADER */
+header{background:#1a3a5c;color:#fff;padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.logo{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo-sub{font-size:12px;opacity:.6;font-weight:400}
+.nav{display:flex;gap:6px}
+.nbtn{background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.2);padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+.nbtn:hover,.nbtn.active{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+
+/* PAGES */
+.wrap{max-width:1080px;margin:28px auto;padding:0 20px}
+.pg{display:none}.pg.on{display:block}
+.ptitle{font-size:21px;font-weight:700;color:#1a3a5c;margin-bottom:4px}
+.pdesc{font-size:13px;color:#718096;margin-bottom:20px}
+
+/* CARD */
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden;margin-bottom:18px}
+.ch{background:#1a3a5c;color:#fff;padding:12px 18px;font-size:13px;font-weight:700}
+.cb{padding:20px}
+
+/* FORM */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:16px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.full{grid-column:1/-1}
+.f label{font-size:10px;font-weight:700;color:#4a5568;text-transform:uppercase;letter-spacing:.4px}
+.f input,.f select{border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 11px;font-size:13px;color:#2d3748;outline:none;width:100%;transition:border-color .2s}
+.f input:focus,.f select:focus{border-color:#2b6cb0}
+
+/* BUTTONS */
+.btn{padding:9px 20px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.bp{background:#2b6cb0;color:#fff}.bp:hover{background:#2c5282}.bp:disabled{background:#a0aec0;cursor:not-allowed}
+.bg{background:#38a169;color:#fff}.bg:hover{background:#276749}
+.bo{background:#fff;color:#2b6cb0;border:2px solid #2b6cb0}.bo:hover{background:#ebf8ff}
+.by{background:#d69e2e;color:#fff}.by:hover{background:#b7791f}
+.bsm{padding:5px 11px;font-size:12px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.stat{background:#fff;border-radius:10px;padding:15px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-left:4px solid #2b6cb0;cursor:pointer;transition:transform .15s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.sn{font-size:28px;font-weight:700;color:#1a3a5c}
+.sl{font-size:12px;color:#718096;margin-top:2px}
+
+/* LAND CARDS */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lcard{background:#fff;border-radius:12px;border:2px solid #e2e8f0;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;animation:popIn .35s ease}
+.lcard:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(43,108,176,.15);border-color:#2b6cb0}
+@keyframes popIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.lh{padding:11px 14px;display:flex;justify-content:space-between;align-items:center}
+.lid{font-size:14px;font-weight:800;color:#1a3a5c;font-family:monospace}
+.lb{padding:0 14px 12px}
+.lr{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid #f7fafc}
+.lr:last-child{border-bottom:none}
+.lk{color:#a0aec0;font-weight:600;text-transform:uppercase;font-size:10px}
+.lv{font-weight:600;color:#2d3748}
+.lft{padding:9px 14px;background:#f7fafc;display:flex;gap:7px;justify-content:flex-end;border-top:1px solid #edf2f7}
+.mchain{display:flex;align-items:center;gap:3px;padding:7px 14px;overflow-x:auto;background:#f7fafc;border-top:1px solid #edf2f7}
+.mb{border:1.5px solid #cbd5e0;border-radius:4px;padding:3px 7px;font-size:9px;font-family:monospace;white-space:nowrap;flex-shrink:0;background:#fff}
+.mb.reg{border-color:#38a169;color:#276749;background:#f0fff4}
+.mb.verify{border-color:#6b46c1;color:#553c9a;background:#faf5ff}
+.mb.transfer{border-color:#d69e2e;color:#744210;background:#fffff0}
+.ma{color:#a0aec0;font-size:11px;flex-shrink:0}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bgg{background:#c6f6d5;color:#276749}
+.bgy{background:#fefcbf;color:#744210}
+.bgb{background:#bee3f8;color:#2c5282}
+.bgp{background:#e9d8fd;color:#553c9a}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.mo.on{display:flex}
+.mdl{background:#fff;border-radius:14px;width:100%;max-width:820px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .2s ease}
+.msm{max-width:580px}
+.mh{background:#1a3a5c;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:14px 14px 0 0;position:sticky;top:0}
+.mh h3{font-size:15px}
+.xbtn{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+.mbody{padding:20px}
+
+/* CHAIN SCROLL */
+.cscroll{display:flex;gap:0;align-items:stretch;overflow-x:auto;padding:6px 0 14px}
+.blk{min-width:190px;max-width:190px;flex-shrink:0;border-radius:9px;overflow:hidden;border:2px solid #e2e8f0;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.blk.reg{border-color:#38a169}.blk.verify{border-color:#6b46c1}.blk.transfer{border-color:#d69e2e}
+.bh{padding:7px 9px;font-size:10px;font-weight:800;text-align:center;text-transform:uppercase;letter-spacing:.4px}
+.blk.reg .bh{background:#f0fff4;color:#276749}
+.blk.verify .bh{background:#faf5ff;color:#553c9a}
+.blk.transfer .bh{background:#fffff0;color:#744210}
+.bb{padding:9px;font-family:'Courier New',monospace;font-size:10px;line-height:1.85;background:#fff}
+.bk{color:#a0aec0}.bv{color:#2d3748;font-weight:600}.bh2{color:#6b46c1;font-size:9px;word-break:break-all}
+.carr{display:flex;align-items:center;padding:0 7px;font-size:19px;color:#2b6cb0;font-weight:bold;flex-shrink:0}
+
+/* DETAIL ROW */
+.dr{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.dr:last-child{border-bottom:none}
+.dk{color:#718096;font-weight:600;font-size:11px;text-transform:uppercase}
+.dv{color:#2d3748;font-weight:600;text-align:right;max-width:60%;word-break:break-all}
+
+/* PIPELINE */
+.pipe{display:flex;align-items:center;background:#fff;border-radius:10px;padding:13px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:16px}
+.ps{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.pi{width:36px;height:36px;border-radius:50%;border:2px solid #e2e8f0;background:#f7fafc;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .3s}
+.pl2{font-size:10px;color:#a0aec0;font-weight:700;text-align:center}
+.pline{flex:1;height:2px;background:#e2e8f0;margin-top:-17px;transition:background .3s}
+.ps.done .pi{border-color:#38a169;background:#f0fff4}.ps.done .pl2{color:#38a169}
+.ps.done+.pline{background:#38a169}
+.ps.act .pi{border-color:#d69e2e;background:#fffff0;animation:gl 1s infinite}.ps.act .pl2{color:#d69e2e}
+@keyframes gl{0%,100%{box-shadow:0 0 0 0 rgba(214,158,46,.4)}50%{box-shadow:0 0 0 5px rgba(214,158,46,0)}}
+
+/* FOG BAR */
+.fogbar{background:#1a2f1a;border:1px solid #38a169;border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.fdot{width:8px;height:8px;background:#38a169;border-radius:50%;animation:pulse 1.2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ft{color:#9ae6b4;font-weight:600;font-size:12px}
+.fd{color:#68d391;font-size:11px}
+
+/* DROP ZONE */
+.dz{border:2px dashed #cbd5e0;border-radius:9px;padding:22px;text-align:center;cursor:pointer;transition:all .2s;background:#f7fafc}
+.dz:hover{border-color:#2b6cb0;background:#ebf8ff}
+
+/* SECTION LABEL */
+.sl2{font-size:11px;font-weight:700;color:#4a5568;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;color:#fff;z-index:999;display:none;animation:slideUp .3s ease;max-width:320px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+@keyframes slideUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.toast.ok{background:#38a169;display:block}
+.toast.err{background:#e53e3e;display:block}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{padding:9px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#718096;background:#edf2f7;font-weight:700}
+.tbl td{padding:10px 12px;border-bottom:1px solid #f7fafc;color:#2d3748;vertical-align:middle}
+.tbl tr:hover td{background:#f7fafc}
+
+.empty{text-align:center;padding:40px;color:#a0aec0}
+.empty .big{font-size:40px;margin-bottom:8px}
+@media(max-width:640px){.g2{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+
+/* NOTIFICATION ITEM */
+.notif-item{padding:12px 16px;border-bottom:1px solid #edf2f7;display:flex;gap:10px;align-items:flex-start;transition:background .15s}
+.notif-item:hover{background:#f7fafc}
+.notif-item.unread{background:#fffbeb}
+.notif-icon{font-size:20px;flex-shrink:0;margin-top:2px}
+.notif-msg{font-size:12px;color:#2d3748;line-height:1.5;flex:1}
+.notif-time{font-size:10px;color:#a0aec0;margin-top:3px}
+</style>
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init('FEGiY1Z7nZUC6xQOo');</script>
+<!-- PDF.js for text extraction from uploaded PDFs -->
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+  if(typeof pdfjsLib!=='undefined'){
+    pdfjsLib.GlobalWorkerOptions.workerSrc=
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  }
+</script>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-screen" style="position:fixed;inset:0;background:#1a3a5c;display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;overflow-y:auto">
+
+  <!-- LOGIN CARD -->
+  <div id="card-login" style="background:#fff;border-radius:16px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);margin:auto">
+    <div style="background:#1a3a5c;padding:28px 28px 20px;text-align:center">
+      <div style="font-size:36px;margin-bottom:8px">⛓</div>
+      <div style="font-size:22px;font-weight:700;color:#fff">LandChain</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px">Blockchain Land Registry System</div>
+    </div>
+    <div style="padding:28px">
+      <div id="login-err" style="display:none;background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;font-size:13px;color:#c53030;border-radius:4px;margin-bottom:16px"></div>
+      <div class="f" style="margin-bottom:14px">
+        <label>Username or Email</label>
+        <input id="lg-email" placeholder="Username or email address"
+          style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:14px;width:100%;outline:none;transition:border-color .2s"
+          onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"
+          onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="f" style="margin-bottom:20px">
+        <label>Password</label>
+        <input id="lg-pass" type="password" placeholder="Enter your password"
+          style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:14px;width:100%;outline:none;transition:border-color .2s"
+          onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"
+          onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn bp" style="width:100%;justify-content:center;padding:12px;font-size:15px" onclick="doLogin()">🔐 Login</button>
+      <p style="text-align:center;font-size:13px;color:#718096;margin-top:16px">
+        Don't have an account?
+        <span style="color:#2b6cb0;cursor:pointer;font-weight:700" onclick="showRegister()">Create one here →</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- REGISTER CARD -->
+  <div id="card-register" style="display:none;background:#fff;border-radius:16px;width:100%;max-width:460px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);margin:auto">
+    <div style="background:#1a3a5c;padding:22px 28px 16px;text-align:center">
+      <div style="font-size:30px;margin-bottom:6px">⛓</div>
+      <div style="font-size:20px;font-weight:700;color:#fff">Create Account</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:2px">LandChain — Blockchain Land Registry</div>
+    </div>
+    <div style="padding:24px">
+
+      <!-- STEP 1: Registration Form -->
+      <div id="rg-step1">
+        <div id="reg-err" style="display:none;background:#fff5f5;border-left:4px solid #e53e3e;padding:10px 14px;font-size:13px;color:#c53030;border-radius:4px;margin-bottom:14px"></div>
+        <div class="g2">
+          <div class="f full" style="margin-bottom:12px">
+            <label>Full Name</label>
+            <input id="rg-name" placeholder="e.g. Rajan Kumar"
+              style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:13px;width:100%;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+          </div>
+          <div class="f full" style="margin-bottom:12px">
+            <label>Username</label>
+            <input id="rg-uname" placeholder="Choose a unique username" oninput="checkRegUsername()"
+              style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:13px;width:100%;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+            <div id="rg-uname-msg" style="font-size:11px;margin-top:4px"></div>
+          </div>
+          <div class="f full" style="margin-bottom:4px">
+            <label>Email Address</label>
+            <input id="rg-email" type="email" placeholder="e.g. rajan@gmail.com"
+              style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:13px;width:100%;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"
+              oninput="checkRegEmail()"/>
+            <div id="rg-email-msg" style="font-size:11px;margin-top:4px;margin-bottom:8px"></div>
+          </div>
+          <div class="f" style="margin-bottom:12px">
+            <label>Password</label>
+            <input id="rg-pass" type="password" placeholder="Min 6 characters"
+              style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:13px;width:100%;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+          </div>
+          <div class="f" style="margin-bottom:12px">
+            <label>Confirm Password</label>
+            <input id="rg-pass2" type="password" placeholder="Repeat password"
+              style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:13px;width:100%;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+          </div>
+          <div class="f full" style="margin-bottom:12px">
+            <label>Phone Number</label>
+            <input id="rg-phone" placeholder="10-digit mobile number" maxlength="10"
+              style="border:1.5px solid #e2e8f0;border-radius:8px;padding:11px 14px;font-size:13px;width:100%;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+          </div>
+        </div>
+        <button class="btn bp" id="rg-submit-btn" style="width:100%;justify-content:center;margin-top:4px" onclick="doRegister()">📝 Create Account</button>
+        <p style="text-align:center;font-size:13px;color:#718096;margin-top:14px">
+          Already have an account?
+          <span style="color:#2b6cb0;cursor:pointer;font-weight:700" onclick="showLogin()">← Login here</span>
+        </p>
+      </div>
+
+      <!-- STEP 2: Email OTP Verification -->
+      <div id="rg-step2" style="display:none;text-align:center">
+        <div style="font-size:40px;margin-bottom:10px">📧</div>
+        <div style="font-size:16px;font-weight:700;color:#1a3a5c;margin-bottom:6px">Verify Your Email</div>
+        <div style="font-size:13px;color:#718096;margin-bottom:18px" id="rg-otp-sent-to">
+          OTP sent to your email address.
+        </div>
+        <input id="rg-otp-input" placeholder="Enter 6-digit OTP" maxlength="6"
+          oninput="checkRegOtp()"
+          style="width:100%;border:1.5px solid #e2e8f0;border-radius:8px;padding:12px 14px;font-size:20px;outline:none;text-align:center;letter-spacing:8px;font-family:monospace;margin-bottom:8px"
+          onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+        <div id="rg-otp-msg" style="font-size:12px;margin-bottom:14px"></div>
+        <button class="btn bp" id="rg-verify-btn" style="width:100%;justify-content:center" onclick="verifyRegOtp()">✅ Verify &amp; Create Account</button>
+        <p style="font-size:12px;color:#718096;margin-top:12px">
+          Didn't receive? <span style="color:#2b6cb0;cursor:pointer;font-weight:700" onclick="resendRegOtp()">Resend OTP</span>
+          &nbsp;|&nbsp; <span style="color:#2b6cb0;cursor:pointer;font-weight:700" onclick="backToRegForm()">← Back</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">⛓ LandChain <span class="logo-sub">— Blockchain Land Registry</span></div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="nav">
+      <button class="nbtn active" onclick="gotoPage('home',this)">🏠 Home</button>
+      <button class="nbtn" id="nav-register" onclick="gotoPage('register',this)">➕ Register</button>
+      <button class="nbtn" id="nav-transfer" onclick="gotoPage('transfer',this)">🔄 Transfer</button>
+      <button class="nbtn" id="nav-admin" style="display:none;background:#553c9a;border-color:#553c9a;color:white" onclick="gotoPage('admin-home',this)">⚙️ Admin Panel</button>
+    </div>
+
+    <!-- Admin Notification Bell (shown only when admin is logged in) -->
+    <div id="admin-bell-wrap" style="display:none;position:relative;margin-right:6px">
+      <button onclick="toggleAdminNotifs()"
+        style="background:rgba(255,255,255,.12);border:none;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:18px;position:relative;transition:background .2s"
+        onmouseover="this.style.background='rgba(255,255,255,.22)'" onmouseout="this.style.background='rgba(255,255,255,.12)'">
+        🔔
+        <span id="notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#e53e3e;color:white;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1">0</span>
+      </button>
+      <!-- Dropdown -->
+      <div id="notif-dropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);width:340px;z-index:300;overflow:hidden;animation:popIn .2s ease">
+        <div style="background:#1a3a5c;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+          <span style="color:#fff;font-weight:700;font-size:14px">🔔 Admin Notifications</span>
+          <button onclick="clearAllNotifs()" style="background:none;border:none;color:rgba(255,255,255,.7);font-size:11px;cursor:pointer">Clear all</button>
+        </div>
+        <div id="notif-list" style="max-height:320px;overflow-y:auto">
+          <div style="text-align:center;padding:24px;color:#a0aec0;font-size:13px">No notifications yet</div>
+        </div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div id="user-badge" onclick="toggleUserMenu()"
+        style="background:rgba(255,255,255,.12);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;transition:background .2s"
+        onmouseover="this.style.background='rgba(255,255,255,.2)'"
+        onmouseout="this.style.background='rgba(255,255,255,.12)'">
+        <span id="user-icon">👤</span>
+        <span>Hi, <span id="user-name">—</span></span>
+        <span id="user-arrow" style="font-size:11px;transition:transform .2s">▼</span>
+      </div>
+
+      <!-- Dropdown -->
+      <div id="user-menu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);min-width:260px;z-index:300;overflow:hidden;animation:popIn .2s ease">
+        <!-- User Info -->
+        <div style="background:#1a3a5c;padding:16px 18px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="background:rgba(255,255,255,.15);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px" id="dm-icon">👤</div>
+            <div>
+              <div style="font-weight:700;color:#fff;font-size:14px" id="dm-name">—</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.6)" id="dm-email">—</div>
+              <div style="margin-top:3px" id="dm-role-badge"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Details -->
+        <div style="padding:12px 18px;border-bottom:1px solid #edf2f7" id="dm-details"></div>
+
+        <!-- Change Password -->
+        <div style="padding:12px 18px;border-bottom:1px solid #edf2f7">
+          <div style="font-size:11px;font-weight:700;color:#4a5568;text-transform:uppercase;margin-bottom:8px">🔑 Change Password</div>
+          <div id="dm-pass-step1">
+            <button class="btn bp bsm" style="width:100%;justify-content:center" onclick="sendOtp()">
+              📧 Send OTP to Email
+            </button>
+          </div>
+          <div id="dm-pass-step2" style="display:none">
+            <div style="background:#f0fff4;border:1px solid #38a169;border-radius:7px;padding:10px;font-size:12px;color:#276749;margin-bottom:8px" id="dm-otp-info"></div>
+            <input id="dm-otp-input" placeholder="Enter 6-digit OTP"
+              style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 11px;font-size:13px;outline:none;margin-bottom:6px;letter-spacing:4px;text-align:center"
+              maxlength="6" oninput="checkOtp()"/>
+            <div id="dm-otp-msg" style="font-size:11px;margin-bottom:6px"></div>
+          </div>
+          <div id="dm-pass-step3" style="display:none">
+            <div style="background:#f0fff4;border:1px solid #38a169;border-radius:7px;padding:8px 10px;font-size:12px;color:#276749;margin-bottom:8px">✅ OTP Verified — Set your new password</div>
+            <input id="dm-newpass" type="password" placeholder="New password (min 6 chars)"
+              style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 11px;font-size:12px;outline:none;margin-bottom:6px"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+            <input id="dm-confpass" type="password" placeholder="Confirm new password"
+              style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 11px;font-size:12px;outline:none;margin-bottom:8px"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#e2e8f0'"/>
+            <div id="dm-pass-msg" style="font-size:11px;margin-bottom:6px"></div>
+            <button class="btn bp bsm" style="width:100%;justify-content:center" onclick="changePassword()">Update Password</button>
+          </div>
+        </div>
+
+        <!-- Logout -->
+        <div style="padding:10px 18px">
+          <button onclick="openM('m-logout');document.getElementById('user-menu').style.display='none';document.getElementById('user-arrow').style.transform='';"
+            style="width:100%;background:none;border:1.5px solid #e53e3e;color:#e53e3e;padding:9px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s"
+            onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='none'">
+            ⎋ Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ════ HOME (User Dashboard) ════ -->
+<div class="pg on" id="pg-home">
+
+  <!-- User Stats -->
+  <div class="stats">
+    <div class="stat" onclick="showStatModal('my-lands')" title="Click to view my lands" style="cursor:pointer">
+      <div class="sn" id="st-total">0</div>
+      <div class="sl">🗺️ My Registered Lands</div>
+    </div>
+    <div class="stat" style="border-color:#38a169;cursor:pointer" onclick="showStatModal('my-verified')" title="Click to view verified lands">
+      <div class="sn" style="color:#276749" id="st-pending">0</div>
+      <div class="sl">✅ Verified Lands</div>
+    </div>
+    <div class="stat" style="border-color:#d69e2e;cursor:pointer" onclick="showStatModal('my-transfers')" title="Click to view my transfers">
+      <div class="sn" style="color:#744210" id="st-transfers">0</div>
+      <div class="sl">🔄 My Transfers</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card">
+    <div class="ch">⚡ Quick Actions</div>
+    <div class="cb" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn bp" onclick="gotoPage('register',document.querySelectorAll('.nbtn')[1])">➕ Register New Land</button>
+      <button class="btn bo" onclick="gotoPage('transfer',document.querySelectorAll('.nbtn')[2])">🔄 Transfer Land</button>
+      <button class="btn bo" onclick="showAllLands()">📋 View All Blockchains</button>
+    </div>
+  </div>
+
+  <!-- My Registered Lands -->
+  <div class="card">
+    <div class="ch" style="display:flex;justify-content:space-between;align-items:center">
+      <span>🏠 My Land Registrations</span>
+      <span style="font-size:11px;opacity:.7">Click any land to view its full blockchain</span>
+    </div>
+    <div class="cb" id="my-lands-body">
+      <div class="empty"><div class="big">📭</div><p>You have no registered lands yet.</p>
+        <button class="btn bp bsm" style="margin-top:10px" onclick="gotoPage('register',document.querySelectorAll('.nbtn')[1])">➕ Register Your First Land</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Transfer History -->
+  <div class="card">
+    <div class="ch">🔄 My Transfer History</div>
+    <div class="cb" id="my-transfers-body">
+      <div class="empty"><div class="big">🔄</div><p>No land transfers yet.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════ ADMIN DASHBOARD ════ -->
+<div class="pg" id="pg-admin-home">
+
+  <!-- Admin Stats -->
+  <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat" onclick="showStatModal('all')" title="Click to view all lands" style="cursor:pointer">
+      <div class="sn" id="adm-total">0</div>
+      <div class="sl">🗺️ Total Lands</div>
+    </div>
+    <div class="stat" style="border-color:#38a169;cursor:pointer" onclick="showStatModal('verified')" title="Click to view verified lands">
+      <div class="sn" style="color:#276749" id="adm-verified">0</div>
+      <div class="sl">✅ Verified</div>
+    </div>
+    <div class="stat" style="border-color:#d69e2e;cursor:pointer" onclick="showStatModal('pending')" title="Click to view pending lands">
+      <div class="sn" style="color:#744210" id="adm-pending">0</div>
+      <div class="sl">⏳ Pending</div>
+    </div>
+    <div class="stat" style="border-color:#6b46c1;cursor:pointer" onclick="showStatModal('users')" title="Click to view all users">
+      <div class="sn" style="color:#553c9a" id="adm-users">0</div>
+      <div class="sl">👥 Users</div>
+    </div>
+  </div>
+
+  <!-- Admin Tabs -->
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+    <button class="btn bp bsm" id="atab-lands"     onclick="adminTab('lands')">🗺️ All Lands</button>
+    <button class="btn bo bsm" id="atab-pending"   onclick="adminTab('pending')">⏳ Pending Verification</button>
+    <button class="btn bo bsm" id="atab-transfers" onclick="adminTab('transfers')">🔄 Transfer History</button>
+    <button class="btn bo bsm" id="atab-users"     onclick="adminTab('users')">👥 Registered Users</button>
+  </div>
+
+  <div class="card">
+    <div class="cb" id="admin-content">
+      <div class="empty"><div class="big">⚙️</div><p>Select a tab above.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════ REGISTER ════ -->
+<div class="pg" id="pg-register">
+  <div class="ptitle">➕ Register New Land</div>
+  <div class="pdesc">The fog node verifies all details locally before creating a new blockchain for this land parcel.</div>
+
+  <div class="fogbar">
+    <div class="fdot"></div>
+    <div><div class="ft">🌫️ Fog Node Active — FOG-NODE-001 | Region: PUNJAB-HARYANA</div>
+    <div class="fd">Local verification device ready. Data verified locally before blockchain submission.</div></div>
+  </div>
+
+  <div class="pipe" id="pipeline">
+    <div class="ps" id="pip1"><div class="pi">🌫️</div><div class="pl2">Fog Check</div></div>
+    <div class="pline"></div>
+    <div class="ps" id="pip2"><div class="pi">🔐</div><div class="pl2">Hash</div></div>
+    <div class="pline"></div>
+    <div class="ps" id="pip3"><div class="pi">📦</div><div class="pl2">IPFS</div></div>
+    <div class="pline"></div>
+    <div class="ps" id="pip4"><div class="pi">✅</div><div class="pl2">Validate</div></div>
+    <div class="pline"></div>
+    <div class="ps" id="pip5"><div class="pi">⛓</div><div class="pl2">New Chain</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ch">📋 Land Details</div>
+    <div class="cb">
+      <div class="g2">
+        <div class="f"><label>Land ID (Survey/Khasra No.)</label><input id="r-id" placeholder="e.g. KH-2024-047"/></div>
+        <div class="f"><label>Owner Name</label><input id="r-owner" placeholder="Full name" readonly style="background:#f7fafc;color:#4a5568"/></div>
+        <div class="f full"><label>Owner Address</label><input id="r-address" placeholder="Village, District, State"/></div>
+        <div class="f"><label>Area (sq. meters)</label><input id="r-area" type="number" placeholder="e.g. 5000"/></div>
+        <div class="f"><label>Land Type</label>
+          <select id="r-type"><option>Agricultural</option><option>Residential</option><option>Commercial</option><option>Government</option><option>Industrial</option></select>
+        </div>
+        <div class="f"><label>Purchase Date</label><input id="r-purchase" type="date"/></div>
+        <div class="f"><label>Neighboring Land IDs</label><input id="r-neighbors" placeholder="e.g. KH-034, KH-055"/></div>
+        <div class="f"><label>Is Leased?</label>
+          <select id="r-leased"><option value="No">No</option><option value="Yes">Yes</option></select>
+        </div>
+        <div class="f full">
+          <label>Upload Land Document (Registration Deed / Title Deed) <span style="color:#718096;font-weight:400;text-transform:none">(optional)</span></label>
+          <div class="dz" id="r-dz" onclick="document.getElementById('r-dfile').click()"
+            ondragover="event.preventDefault();this.style.borderColor='#2b6cb0';this.style.background='#ebf8ff'"
+            ondragleave="this.style.borderColor='#cbd5e0';this.style.background='#f7fafc'"
+            ondrop="dropRegDoc(event)">
+            <div style="font-size:30px;margin-bottom:5px" id="r-dz-icon">📄</div>
+            <div style="font-weight:700;color:#4a5568;font-size:13px">Drag &amp; drop registration deed here</div>
+            <div style="font-size:11px;color:#a0aec0;margin-top:3px">or click to browse — PDF, JPG, PNG supported</div>
+            <input type="file" id="r-dfile" accept=".pdf,image/*" style="display:none" onchange="pickRegDoc(this)"/>
+          </div>
+          <div id="r-doc-prev" style="display:none;margin-top:10px;background:#f0fff4;border:1.5px solid #38a169;border-radius:7px;padding:11px">
+            <div style="display:flex;align-items:center;gap:11px">
+              <div style="font-size:24px" id="r-doc-ico">📄</div>
+              <div style="flex:1">
+                <div style="font-weight:700;color:#276749;font-size:13px" id="r-doc-nm"></div>
+                <div style="font-size:11px;color:#718096" id="r-doc-mt"></div>
+                <div style="font-size:10px;color:#6b46c1;font-family:monospace;margin-top:2px" id="r-doc-hs"></div>
+              </div>
+              <button onclick="clearRegDoc()" style="background:none;border:none;color:#e53e3e;font-size:16px;cursor:pointer">✕</button>
+            </div>
+            <div id="r-img-prev" style="display:none;margin-top:8px">
+              <img id="r-img-tag" style="max-width:100%;max-height:150px;border-radius:6px;border:1px solid #e2e8f0"/>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn bp" id="regBtn" onclick="registerLand()">🌫️ Submit to Fog Node</button>
+        <button class="btn bo" onclick="clearRegForm()">✕ Clear</button>
+      </div>
+    </div>
+  </div>
+  <div id="reg-result"></div>
+</div>
+
+<!-- ════ TRANSFER ════ -->
+<div class="pg" id="pg-transfer">
+  <div class="ptitle">🔄 Transfer Land Ownership</div>
+  <div class="pdesc">Fog node verifies the Land ID locally first, then allows entering new owner details with document proof.</div>
+
+  <div class="fogbar">
+    <div class="fdot"></div>
+    <div><div class="ft">🌫️ Fog Node Active — FOG-NODE-001</div>
+    <div class="fd">Enter Land ID → Fog checks → Form unlocks if verified</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ch" style="background:#744210">🌫️ Step 1 — Fog Node: Verify Land ID</div>
+    <div class="cb">
+      <p style="font-size:13px;color:#4a5568;margin-bottom:14px">Enter the Land ID. The fog node will check the local blockchain and confirm the land is verified before allowing transfer.</p>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div class="f" style="flex:1;min-width:200px"><label>Land ID to Transfer</label>
+          <input id="tr-id" placeholder="e.g. KH-2024-001" oninput="resetFogCheck()"/>
+        </div>
+        <button class="btn bp" onclick="fogCheck()">🌫️ Fog Node Check</button>
+      </div>
+      <div id="tr-fog-out" style="display:none;margin-top:13px"></div>
+    </div>
+  </div>
+
+  <div class="card" id="tr-step2" style="opacity:.35;pointer-events:none">
+    <div class="ch" style="background:#276749">✅ Step 2 — New Owner Details &amp; Document Upload</div>
+    <div class="cb">
+      <div id="tr-info" style="background:#f0fff4;border-radius:7px;padding:11px;margin-bottom:14px;font-size:13px;color:#276749;font-weight:600"></div>
+      <div class="g2">
+        <div class="f"><label>New Owner Name</label><input id="tr-owner" placeholder="Full name"/></div>
+        <div class="f"><label>New Owner Address</label><input id="tr-addr" placeholder="Village, District, State"/></div>
+        <div class="f full"><label>Transfer Note</label><input id="tr-note" placeholder="e.g. Sale deed January 2025"/></div>
+        <div class="f full">
+          <label>Upload Sale Deed / Legal Document <span style="color:#e53e3e">*required</span></label>
+          <div class="dz" id="dz" onclick="document.getElementById('dfile').click()"
+            ondragover="event.preventDefault();this.style.borderColor='#2b6cb0';this.style.background='#ebf8ff'"
+            ondragleave="this.style.borderColor='#cbd5e0';this.style.background='#f7fafc'"
+            ondrop="dropFile(event)">
+            <div style="font-size:32px;margin-bottom:6px" id="dz-icon">📄</div>
+            <div style="font-weight:700;color:#4a5568;font-size:13px">Drag &amp; drop sale deed here</div>
+            <div style="font-size:11px;color:#a0aec0;margin-top:3px">or click to browse — PDF, JPG, PNG</div>
+            <input type="file" id="dfile" accept=".pdf,image/*" style="display:none" onchange="pickFile(this)"/>
+          </div>
+          <div id="doc-prev" style="display:none;margin-top:11px;background:#f0fff4;border:1.5px solid #38a169;border-radius:7px;padding:11px">
+            <div style="display:flex;align-items:center;gap:11px">
+              <div style="font-size:26px" id="doc-ico">📄</div>
+              <div style="flex:1">
+                <div style="font-weight:700;color:#276749;font-size:13px" id="doc-nm"></div>
+                <div style="font-size:11px;color:#718096" id="doc-mt"></div>
+                <div style="font-size:10px;color:#6b46c1;font-family:monospace;margin-top:2px" id="doc-hs"></div>
+              </div>
+              <button onclick="clearDoc()" style="background:none;border:none;color:#e53e3e;font-size:17px;cursor:pointer">✕</button>
+            </div>
+            <div id="img-prev" style="display:none;margin-top:8px">
+              <img id="img-tag" style="max-width:100%;max-height:160px;border-radius:6px;border:1px solid #e2e8f0"/>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn by" onclick="doTransfer()">🔄 Complete Transfer on Blockchain</button>
+    </div>
+  </div>
+  <div id="tr-result"></div>
+</div>
+
+<!-- ════ ADMIN PANEL ════ -->
+<!-- old admin panel removed — admin now uses pg-admin-home -->
+
+</div><!-- /wrap -->
+
+<!-- MODAL: Chain Detail -->
+<div class="mo" id="m-chain">
+  <div class="mdl">
+    <div class="mh"><h3 id="m-chain-title">Land Blockchain</h3><button class="xbtn" onclick="closeM('m-chain')">✕</button></div>
+    <div class="mbody" id="m-chain-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: All Lands -->
+<div class="mo" id="m-all">
+  <div class="mdl">
+    <div class="mh"><h3>📋 All Land Blockchains</h3><button class="xbtn" onclick="closeM('m-all')">✕</button></div>
+    <div class="mbody">
+      <input id="m-search" placeholder="Search by Land ID or Owner name..." oninput="renderAllLands()"
+        style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 11px;font-size:13px;outline:none;margin-bottom:14px"/>
+      <div class="lgrid" id="m-all-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Verify Ownership -->
+<div class="mo" id="m-verify">
+  <div class="mdl msm">
+    <div class="mh"><h3>🔎 Verify Land Ownership</h3><button class="xbtn" onclick="closeM('m-verify')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="f"><label>Land ID</label><input id="v-id" placeholder="e.g. KH-2024-001"/></div>
+        <div class="f"><label>Claimed Owner Name</label><input id="v-owner" placeholder="Name to verify"/></div>
+        <div class="f"><label>Claimed Address</label><input id="v-addr" placeholder="Address"/></div>
+        <div class="f"><label>Claimed Area (sq.m)</label><input id="v-area" type="number" placeholder="e.g. 3200"/></div>
+      </div>
+      <button class="btn bp bsm" onclick="doVerify()">🔎 Verify on Blockchain</button>
+      <div id="v-result" style="margin-top:14px"></div>
+      <div style="margin-top:18px;border-top:1px solid #edf2f7;padding-top:14px">
+        <div style="font-size:10px;font-weight:700;color:#718096;text-transform:uppercase;margin-bottom:8px">⚡ Quick Test Examples</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn bo bsm" onclick="qv('KH-2024-001','Rajan Kumar','Ludhiana, Punjab',3200)">✅ Rajan Kumar</button>
+          <button class="btn bo bsm" onclick="qv('KH-2024-001','Amit Singh','Ludhiana, Punjab',3200)">❌ Old Owner</button>
+          <button class="btn bo bsm" onclick="qv('DL-2024-022','Priya Sharma','Dwarka, New Delhi',1500)">✅ Priya Sharma</button>
+          <button class="btn bo bsm" onclick="qv('DL-2024-022','Fake Person','Somewhere',9999)">❌ Fraud Test</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Stat Detail -->
+<div class="mo" id="m-stat">
+  <div class="mdl">
+    <div class="mh" id="m-stat-h"><h3 id="m-stat-title">Details</h3><button class="xbtn" onclick="closeM('m-stat')">✕</button></div>
+    <div class="mbody" id="m-stat-body"></div>
+  </div>
+</div>
+
+<!-- Logout Confirmation Popup -->
+<div class="mo" id="m-logout">
+  <div class="mdl msm" style="max-width:360px">
+    <div class="mh" style="background:#c53030">
+      <h3>⎋ Confirm Logout</h3>
+      <button class="xbtn" onclick="closeM('m-logout')">✕</button>
+    </div>
+    <div class="mbody" style="text-align:center;padding:28px">
+      <div style="font-size:40px;margin-bottom:12px">👋</div>
+      <p style="font-size:15px;font-weight:600;color:#2d3748;margin-bottom:6px">Are you sure you want to logout?</p>
+      <p style="font-size:13px;color:#718096;margin-bottom:24px">You will be returned to the login page.</p>
+      <div style="display:flex;gap:12px;justify-content:center">
+        <button class="btn bo" style="min-width:110px" onclick="closeM('m-logout')">Cancel</button>
+        <button class="btn" style="background:#e53e3e;color:white;min-width:110px" onclick="confirmLogout()">⎋ Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA — persisted in localStorage
+// ═══════════════════════════════════════════════
+let chains = JSON.parse(localStorage.getItem('lc_chains')||'{}');
+let tgtId  = null; // transfer target
+let docData= null; // uploaded document
+
+function saveChains(){ localStorage.setItem('lc_chains', JSON.stringify(chains)); }
+
+// ═══════════════════════════════════════════════
+// AUTH — Login / Register
+// ═══════════════════════════════════════════════
+
+const ADMIN = { username:'admin', email:'mca111724039114@gmail.com', pass:'admin@4545', role:'admin', label:'Admin', icon:'⚙️', name:'Admin' };
+
+// User store keyed by email — persisted in localStorage
+const userStore = JSON.parse(localStorage.getItem('lc_users')||'{}');
+
+function saveUsers(){ localStorage.setItem('lc_users', JSON.stringify(userStore)); }
+
+let currentUser = null;
+
+function showLogin(){
+  document.getElementById('card-login').style.display='block';
+  document.getElementById('card-register').style.display='none';
+  document.getElementById('login-err').style.display='none';
+  document.getElementById('lg-pass').value='';
+}
+
+function showRegister(){
+  document.getElementById('card-login').style.display='none';
+  document.getElementById('card-register').style.display='block';
+  document.getElementById('reg-err').style.display='none';
+  // reset steps
+  document.getElementById('rg-step1').style.display='block';
+  document.getElementById('rg-step2').style.display='none';
+  _regOtp=null; _pendingUser=null;
+  // Clear all register fields
+  ['rg-name','rg-uname','rg-email','rg-pass','rg-pass2','rg-phone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rg-email-msg').textContent='';
+  document.getElementById('rg-uname-msg').textContent='';
+}
+
+// ── Live username check on register ──
+function checkRegUsername(){
+  const u=document.getElementById('rg-uname').value.trim().toLowerCase();
+  const el=document.getElementById('rg-uname-msg');
+  if(!u){el.textContent='';return}
+  if(u==='admin'){el.style.color='#c53030';el.textContent='❌ Username not available';return}
+  if(u.length<3){el.style.color='#c53030';el.textContent='❌ At least 3 characters required';return}
+  const taken=Object.values(userStore).some(x=>x.username===u);
+  if(taken){el.style.color='#c53030';el.textContent='❌ Username already taken';return}
+  el.style.color='#276749';el.textContent='✓ Username available';
+}
+function checkRegEmail(){
+  const e=document.getElementById('rg-email').value.trim().toLowerCase();
+  const el=document.getElementById('rg-email-msg');
+  if(!e){el.textContent='';return}
+  const valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  if(!valid){el.style.color='#c53030';el.textContent='❌ Invalid email format';return}
+  const dup=userStore[e]||e===ADMIN.email;
+  if(dup){el.style.color='#c53030';el.textContent='❌ Email already registered';return}
+  el.style.color='#276749';el.textContent='✓ Email available';
+}
+
+// ── REGISTER — Step 1: validate, send OTP ──
+let _regOtp = null;
+let _pendingUser = null;
+
+async function doRegister(){
+  const name  = document.getElementById('rg-name').value.trim();
+  const uname = document.getElementById('rg-uname').value.trim().toLowerCase();
+  const email = document.getElementById('rg-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('rg-pass').value;
+  const pass2 = document.getElementById('rg-pass2').value;
+  const phone = document.getElementById('rg-phone').value.trim();
+
+  const errEl=document.getElementById('reg-err');
+  errEl.style.display='none';
+  function regErr(msg){errEl.textContent=msg;errEl.style.display='block';}
+
+  if(!name||!uname||!email||!pass||!pass2||!phone){regErr('All fields are required.');return}
+  if(name.length<2){regErr('Please enter your full name.');return}
+  if(uname==='admin'){regErr('This username is reserved.');return}
+  if(uname.length<3){regErr('Username must be at least 3 characters.');return}
+  const unameTaken=Object.values(userStore).some(x=>x.username===uname);
+  if(unameTaken){regErr('Username "'+uname+'" is already taken.');return}
+  const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if(!validEmail){regErr('Please enter a valid email address.');return}
+  if(userStore[email]){regErr('This email is already registered.');return}
+  if(pass.length<6){regErr('Password must be at least 6 characters.');return}
+  if(pass!==pass2){regErr('Passwords do not match.');return}
+  if(!/^\d{10}$/.test(phone)){regErr('Phone number must be exactly 10 digits.');return}
+
+  _pendingUser={username:uname,email,name,pass,phone,role:'user',label:'Land Owner',icon:'🏠'};
+  _regOtp=Math.floor(100000+Math.random()*900000).toString();
+
+  const btn=document.getElementById('rg-submit-btn');
+  btn.disabled=true; btn.textContent='⏳ Sending OTP...';
+
+  try{
+    await emailjs.send('service_j6j99hs','template_yw2qgfn',{
+      to_email:email, otp:_regOtp, name:name
+    });
+    document.getElementById('rg-step1').style.display='none';
+    document.getElementById('rg-step2').style.display='block';
+    document.getElementById('rg-otp-sent-to').innerHTML=
+      `OTP sent to <b>${email}</b><br><span style="font-size:11px;color:#a0aec0">Check your inbox and enter the 6-digit code below.</span>`;
+    document.getElementById('rg-otp-input').value='';
+    document.getElementById('rg-otp-msg').textContent='';
+    toast('📧 OTP sent to '+email,'ok');
+  }catch(e){
+    regErr('Failed to send OTP. Please check your email and try again.');
+    _regOtp=null; _pendingUser=null;
+  }
+  btn.disabled=false; btn.textContent='📝 Create Account';
+}
+
+function checkRegOtp(){
+  const val=document.getElementById('rg-otp-input').value.trim();
+  const msg=document.getElementById('rg-otp-msg');
+  if(val.length<6){msg.textContent='';return}
+  if(val===_regOtp){msg.style.color='#276749';msg.textContent='✅ OTP matched!';}
+  else{msg.style.color='#c53030';msg.textContent='❌ Incorrect OTP';}
+}
+
+function verifyRegOtp(){
+  const val=document.getElementById('rg-otp-input').value.trim();
+  const msg=document.getElementById('rg-otp-msg');
+  if(!val){msg.style.color='#c53030';msg.textContent='Enter the OTP from your email.';return}
+  if(val!==_regOtp){msg.style.color='#c53030';msg.textContent='❌ Incorrect OTP. Try again.';return}
+  const u=_pendingUser;
+  userStore[u.email]=u;
+  saveUsers();
+  document.getElementById('lg-email').value=u.username;
+  // 🔔 Notify admin — new user registered
+  pushAdminNotif('👤','New User Registered',
+    `Name: ${u.name} | Username: ${u.username} | Email: ${u.email} | Phone: ${u.phone}`);
+  _regOtp=null; _pendingUser=null;
+  toast('✅ Email verified! Account created successfully.','ok');
+  setTimeout(()=>showLogin(),1200);
+}
+
+async function resendRegOtp(){
+  if(!_pendingUser)return;
+  _regOtp=Math.floor(100000+Math.random()*900000).toString();
+  try{
+    await emailjs.send('service_j6j99hs','template_yw2qgfn',{
+      to_email:_pendingUser.email,otp:_regOtp,name:_pendingUser.name
+    });
+    toast('📧 New OTP sent to '+_pendingUser.email,'ok');
+    document.getElementById('rg-otp-input').value='';
+    document.getElementById('rg-otp-msg').textContent='';
+  }catch(e){toast('Failed to resend OTP.','err');}
+}
+
+function backToRegForm(){
+  _regOtp=null;_pendingUser=null;
+  document.getElementById('rg-step2').style.display='none';
+  document.getElementById('rg-step1').style.display='block';
+}
+
+// ── LOGIN — accepts username or email ──
+function doLogin(){
+  const input = document.getElementById('lg-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('lg-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.style.display='none';
+  function loginErr(msg){errEl.textContent=msg;errEl.style.display='block';}
+
+  if(!input||!pass){loginErr('Please enter your username/email and password.');return}
+
+  // Admin check — login with "admin" username or admin email
+  if((input==='admin' || input===ADMIN.email) && pass===ADMIN.pass){
+    currentUser={...ADMIN};loginSuccess();return;
+  }
+
+  // Match by email, username, or full name (case-insensitive)
+  const user=userStore[input]
+    ||Object.values(userStore).find(u=>u.username===input)
+    ||Object.values(userStore).find(u=>u.name.toLowerCase()===input.toLowerCase());
+  if(!user){loginErr('No account found. Please register first.');return}
+  if(user.pass!==pass){loginErr('Incorrect password. Please try again.');return}
+
+  currentUser={...user};loginSuccess();
+}
+
+function loginSuccess(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('user-name').textContent=currentUser.name;
+  document.getElementById('user-icon').textContent=currentUser.icon;
+  // populate dropdown
+  document.getElementById('dm-icon').textContent=currentUser.icon;
+  document.getElementById('dm-name').textContent=currentUser.name;
+  document.getElementById('dm-email').textContent=currentUser.email||'admin@landchain.com';
+  document.getElementById('dm-role-badge').innerHTML=
+    `<span style="background:rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700">${currentUser.label}</span>`;
+  // details section
+  const det=document.getElementById('dm-details');
+  if(currentUser.role==='admin'){
+    det.innerHTML=`<div style="font-size:12px;color:#4a5568;line-height:2">
+      <div>👤 Username: <b>admin</b></div>
+      <div>📧 Email: <b>landchain.admin@gmail.com</b></div>
+      <div>⚙️ Role: <b>Admin</b></div>
+    </div>`;
+  } else {
+    det.innerHTML=`<div style="font-size:12px;color:#4a5568;line-height:2">
+      <div>👤 Username: <b>${currentUser.username}</b></div>
+      <div>📧 Email: <b>${currentUser.email}</b></div>
+      <div>📞 Phone: <b>${currentUser.phone}</b></div>
+      <div>🏠 Role: <b>${currentUser.label}</b></div>
+    </div>`;
+  }
+
+  if(currentUser.role==='admin'){
+    document.getElementById('nav-register').style.display='none';
+    document.getElementById('nav-transfer').style.display='none';
+    document.getElementById('nav-admin').style.display='inline-flex';
+    document.getElementById('admin-bell-wrap').style.display='block';
+    updateBell();
+    renderNotifs();
+    gotoPage('admin-home',document.getElementById('nav-admin'));
+  } else {
+    document.getElementById('nav-register').style.display='inline-flex';
+    document.getElementById('nav-transfer').style.display='inline-flex';
+    document.getElementById('nav-admin').style.display='none';
+    document.getElementById('admin-bell-wrap').style.display='none';
+    gotoPage('home',document.querySelectorAll('.nbtn')[0]);
+    setTimeout(()=>{ renderMyLands(); set('r-owner', currentUser.name); },150);
+  }
+  updateStats();
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('user-menu').style.display='none';
+  document.getElementById('user-arrow').style.transform='';
+  document.getElementById('lg-email').value='';
+  document.getElementById('lg-pass').value='';
+  document.getElementById('login-err').style.display='none';
+  ['rg-name','rg-uname','rg-email','rg-pass','rg-pass2','rg-phone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rg-email-msg').textContent='';
+  document.getElementById('rg-uname-msg').textContent='';
+  document.getElementById('login-screen').style.display='flex';
+  showLogin();
+  gotoPage('home',document.querySelectorAll('.nbtn')[0]);
+}
+
+function applyRoleAccess(){}
+function requireLogin(){if(!currentUser){toast('Please login first.','err');return false}return true}
+function requireRole(role,msg){if(!currentUser||currentUser.role!==role){toast(msg||'Access denied.','err');return false}return true}
+
+function toggleUserMenu(){
+  const menu=document.getElementById('user-menu');
+  const arrow=document.getElementById('user-arrow');
+  const open=menu.style.display==='block';
+  menu.style.display=open?'none':'block';
+  arrow.style.transform=open?'':'rotate(180deg)';
+  if(!open){
+    // reset password steps
+    document.getElementById('dm-pass-step1').style.display='block';
+    document.getElementById('dm-pass-step2').style.display='none';
+    document.getElementById('dm-pass-step3').style.display='none';
+    document.getElementById('dm-otp-msg').textContent='';
+    document.getElementById('dm-pass-msg').textContent='';
+  }
+}
+
+// Close menu when clicking outside
+document.addEventListener('click',function(e){
+  const badge=document.getElementById('user-badge');
+  const menu=document.getElementById('user-menu');
+  if(menu&&badge&&!badge.contains(e.target)&&!menu.contains(e.target)){
+    menu.style.display='none';
+    const arrow=document.getElementById('user-arrow');
+    if(arrow)arrow.style.transform='';
+  }
+});
+
+// ── OTP Password Change ──
+let _otp = null;
+
+async function sendOtp(){
+  if(!currentUser||currentUser.role==='admin'){
+    toast('Admin cannot change password via OTP.','err');return;
+  }
+
+  const email = currentUser.email;
+  _otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+  // Show sending state
+  const btn = document.querySelector('#dm-pass-step1 button');
+  btn.disabled=true; btn.textContent='⏳ Sending OTP...';
+
+  try {
+    await emailjs.send('service_j6j99hs', 'template_yw2qgfn', {
+      to_email: email,
+      otp: _otp,
+      name: currentUser.name,
+    });
+
+    // OTP sent — show input, DO NOT show OTP on screen
+    document.getElementById('dm-otp-info').innerHTML =
+      `📧 OTP sent to <b>${email}</b><br>
+       <span style="font-size:11px;color:#718096">Check your inbox and enter the 6-digit OTP below.</span>`;
+
+    document.getElementById('dm-pass-step1').style.display='none';
+    document.getElementById('dm-pass-step2').style.display='block';
+    document.getElementById('dm-otp-input').value='';
+    document.getElementById('dm-otp-msg').textContent='';
+    toast('📧 OTP sent to '+email,'ok');
+
+  } catch(err) {
+    toast('Failed to send OTP. Check your internet connection.','err');
+    btn.disabled=false; btn.textContent='📧 Send OTP to Email';
+    _otp=null;
+  }
+}
+
+function checkOtp(){
+  const val=document.getElementById('dm-otp-input').value.trim();
+  const msg=document.getElementById('dm-otp-msg');
+  if(val.length<6){msg.textContent='';return}
+  if(val===_otp){
+    msg.style.color='#276749';msg.textContent='✅ OTP verified!';
+    setTimeout(()=>{
+      document.getElementById('dm-pass-step2').style.display='none';
+      document.getElementById('dm-pass-step3').style.display='block';
+      document.getElementById('dm-newpass').value='';
+      document.getElementById('dm-confpass').value='';
+    },600);
+  } else {
+    msg.style.color='#c53030';msg.textContent='❌ Incorrect OTP. Try again.';
+  }
+}
+
+function changePassword(){
+  const np=document.getElementById('dm-newpass').value;
+  const cp=document.getElementById('dm-confpass').value;
+  const msg=document.getElementById('dm-pass-msg');
+  if(!np){msg.style.color='#c53030';msg.textContent='❌ Enter new password';return}
+  if(np.length<6){msg.style.color='#c53030';msg.textContent='❌ Min 6 characters';return}
+  if(np!==cp){msg.style.color='#c53030';msg.textContent='❌ Passwords do not match';return}
+  userStore[currentUser.email].pass=np;
+  currentUser.pass=np;
+  saveUsers();
+  _otp=null;
+  msg.style.color='#276749';msg.textContent='✅ Password updated!';
+  toast('✅ Password changed successfully!','ok');
+  setTimeout(()=>{
+    // reset all steps
+    document.getElementById('dm-pass-step1').style.display='block';
+    document.getElementById('dm-pass-step2').style.display='none';
+    document.getElementById('dm-pass-step3').style.display='none';
+    msg.textContent='';
+  },2000);
+}
+
+// ── Logout confirmation ──
+function confirmLogout(){
+  closeM('m-logout');
+  doLogout();
+}
+
+// ═══════════════════════════════════════════════
+// REGISTER DOCUMENT UPLOAD
+// ═══════════════════════════════════════════════
+let regDoc = null;
+
+function dropRegDoc(e){
+  e.preventDefault();
+  const dz=document.getElementById('r-dz');
+  dz.style.borderColor='#cbd5e0';dz.style.background='#f7fafc';
+  const f=e.dataTransfer.files[0];if(f)readRegDoc(f);
+}
+function pickRegDoc(inp){const f=inp.files[0];if(f)readRegDoc(f)}
+
+function readRegDoc(f){
+  const ok=['application/pdf','image/jpeg','image/png','image/jpg'];
+  if(!ok.includes(f.type)){toast('Only PDF, JPG, PNG supported.','err');return}
+  if(f.size>10*1024*1024){toast('Max file size 10MB.','err');return}
+  const r=new FileReader();
+  r.onload=async function(e){
+    const hash='Qm'+sh(f.name+f.size+f.lastModified).toUpperCase()+sh(e.target.result.toString().slice(0,100)).toUpperCase();
+
+    // ── Extract text from PDF so we can validate names ──
+    let extractedText = '';
+    if(f.type==='application/pdf'){
+      try{
+        const typedArr = new Uint8Array(await f.arrayBuffer());
+        const pdf = await pdfjsLib.getDocument({data: typedArr}).promise;
+        for(let p=1;p<=pdf.numPages;p++){
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          extractedText += content.items.map(i=>i.str).join(' ') + ' ';
+        }
+      }catch(ex){ console.warn('PDF text extract failed:',ex); }
+    }
+
+    regDoc={name:f.name,type:f.type,size:f.size,hash,content:e.target.result,extractedText,at:ts()};
+    document.getElementById('r-doc-ico').textContent=f.type==='application/pdf'?'📋':'🖼️';
+    document.getElementById('r-doc-nm').textContent=f.name;
+    document.getElementById('r-doc-mt').textContent=(f.size/1024).toFixed(1)+' KB | '+(f.type==='application/pdf'?'PDF':'Image')+' | '+ts();
+    document.getElementById('r-doc-hs').textContent='IPFS Hash: '+hash;
+    document.getElementById('r-doc-prev').style.display='block';
+    if(f.type.startsWith('image/')){
+      document.getElementById('r-img-tag').src=e.target.result;
+      document.getElementById('r-img-prev').style.display='block';
+    }else document.getElementById('r-img-prev').style.display='none';
+    const dz=document.getElementById('r-dz');
+    dz.style.borderColor='#38a169';dz.style.background='#f0fff4';
+    document.getElementById('r-dz-icon').textContent='✅';
+    toast('📄 Land document uploaded!','ok');
+  };
+  r.readAsDataURL(f);
+}
+
+function clearRegDoc(){
+  regDoc=null;
+  document.getElementById('r-doc-prev').style.display='none';
+  const dz=document.getElementById('r-dz');
+  if(dz){dz.style.borderColor='#cbd5e0';dz.style.background='#f7fafc';document.getElementById('r-dz-icon').textContent='📄'}
+}
+function sh(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h)^s.charCodeAt(i);return(h>>>0).toString(16).padStart(8,'0')}
+function merkle(f){let l=f.map(x=>sh(String(x)));while(l.length>1){const n=[];for(let i=0;i<l.length;i+=2)n.push(sh(l[i]+(l[i+1]||l[i])));l=n}return l[0]}
+function mkhash(d){return sh(JSON.stringify(d)+Date.now())}
+function cid(d){return'Qm'+sh(JSON.stringify(d)).toUpperCase()+sh(String(Date.now())).toUpperCase().slice(0,8)}
+function sHash(h){return h.slice(0,12)+'...'}
+function ts(){return new Date().toLocaleString()}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ═══════════════════════════════════════════════
+// DOCUMENT NAME VERIFICATION
+// ═══════════════════════════════════════════════
+
+/**
+ * Normalize a name for fuzzy matching:
+ * lowercase, collapse spaces, strip punctuation.
+ */
+function normName(n){
+  return n.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+}
+
+/**
+ * Check whether `name` appears in `text`.
+ * Tries full name first, then each word (for partial matches like
+ * "Rajan Kumar" matching "Rajan" and "Kumar" separately).
+ * Returns true if all words of the name are found in the text.
+ */
+function nameInText(name, text){
+  if(!name||!text) return false;
+  const t = normName(text);
+  const n = normName(name);
+  if(t.includes(n)) return true;
+  // all words must appear
+  const words = n.split(' ').filter(w=>w.length>2);
+  return words.length>0 && words.every(w=>t.includes(w));
+}
+
+/**
+ * Verify a document against expected names.
+ * doc      — the regDoc / docData object with .extractedText and .name
+ * names    — array of name strings that must ALL appear in the document
+ * Returns  {ok:bool, missing:[...], method:'pdf'|'filename'}
+ */
+function verifyDocNames(doc, names){
+  if(!doc) return {ok:false, missing:names, method:'none'};
+
+  // ── Method 1: PDF text (most reliable) ──
+  if(doc.extractedText && doc.extractedText.trim().length > 20){
+    const missing = names.filter(n => !nameInText(n, doc.extractedText));
+    return {ok: missing.length===0, missing, method:'pdf'};
+  }
+
+  // ── Method 2: Filename fallback ──
+  // e.g. "doc1-registration-deed-KH-2024-001.pdf" → doesn't carry names
+  // so if PDF text was not extractable, we warn but allow with a flag
+  return {ok:false, missing:names, method:'no-text',
+    warn:'Could not read text from this document. Make sure you save it as PDF using the "Save as PDF" button in the document page.'};
+}
+
+/**
+ * Render a document mismatch error card into a result container.
+ * containerId — element id to write into
+ * title       — error title string (HTML)
+ * desc        — description paragraph (HTML)
+ * missing     — names NOT found in document
+ * found       — names that WERE found in document
+ */
+function showDocError(containerId, title, desc, missing, found){
+  const el = document.getElementById(containerId);
+  if(!el) return;
+
+  const missingRows = missing.map(n =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff5f5;border-radius:6px;border:1px solid #feb2b2;margin-bottom:6px">
+      <span style="font-size:16px">❌</span>
+      <span style="font-size:13px;font-weight:600;color:#c53030">"${n}" — NOT found in document</span>
+    </div>`).join('');
+
+  const foundRows = found.map(n =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#f0fff4;border-radius:6px;border:1px solid #9ae6b4;margin-bottom:6px">
+      <span style="font-size:16px">✅</span>
+      <span style="font-size:13px;font-weight:600;color:#276749">"${n}" — found in document</span>
+    </div>`).join('');
+
+  el.innerHTML=`
+    <div class="card">
+      <div class="ch" style="background:#c53030">🚫 ${title}</div>
+      <div class="cb">
+        <p style="font-size:13px;color:#4a5568;margin-bottom:14px">${desc}</p>
+        ${missingRows}${foundRows}
+        <div style="background:#fffbeb;border:1px solid #d69e2e;border-radius:7px;padding:12px 14px;margin-top:14px;font-size:12px;color:#744210;line-height:1.7">
+          <strong>💡 How to fix:</strong><br>
+          1. Make sure the name in the form <strong>exactly matches</strong> the name written in the document.<br>
+          2. Open the document HTML file in a browser → click <strong>"Save as PDF"</strong> → upload that PDF.<br>
+          3. Do not rename the PDF after saving — the name in the document must match the form field.
+        </div>
+      </div>
+    </div>`;
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+  toast('❌ Document name mismatch — action blocked.','err');
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function gotoPage(pg,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+pg).classList.add('on');
+  if(btn)btn.classList.add('active');
+  if(pg==='transfer')resetTransfer();
+  if(pg==='admin-home')adminTab('lands');
+  if(pg==='home'){renderMyLands();renderMyTransfers();}
+  if(pg==='register'&&currentUser) set('r-owner', currentUser.name);
+  updateStats();
+}
+
+function renderMyLands(){
+  const el=document.getElementById('my-lands-body');
+  if(!el||!currentUser||currentUser.role==='admin')return;
+
+  const myLands=Object.keys(chains).filter(id=>
+    chains[id].info.currentOwner===currentUser.name
+  );
+
+  if(!myLands.length){
+    el.innerHTML=`<div class="empty"><div class="big">📭</div>
+      <p>You have no registered lands yet.</p>
+      <button class="btn bp bsm" style="margin-top:12px" onclick="gotoPage('register',document.querySelectorAll('.nbtn')[1])">➕ Register Your First Land</button>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML=`<table class="tbl">
+    <thead><tr>
+      <th>Land ID</th><th>Address</th><th>Area</th><th>Type</th><th>Status</th><th>Blocks</th><th>Actions</th>
+    </tr></thead><tbody>`+
+  myLands.map(id=>{
+    const lc=chains[id];
+    return`<tr>
+      <td style="font-family:monospace;font-weight:800;color:#1a3a5c">${id}</td>
+      <td>${lc.info.address}</td>
+      <td>${lc.info.area.toLocaleString()} sq.m</td>
+      <td><span class="badge bgb">${lc.info.type}</span></td>
+      <td>${lc.info.verified?'<span class="badge bgg">✓ Verified</span>':'<span class="badge bgy">⏳ Pending</span>'}</td>
+      <td><span class="badge bgp">${lc.chain.length}</span></td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn bp bsm" onclick="openChain('${id}')">⛓ View Chain</button>
+        <button class="btn by bsm" onclick="transferFromMyLands('${id}')"
+          ${lc.info.verified?'':'disabled title="Land must be verified before transfer"'}>
+          🔄 Transfer
+        </button>
+        <button class="btn bo bsm" onclick="copyLandId('${id}')">📋 Copy ID</button>
+      </td>
+    </tr>`;
+  }).join('')+`</tbody></table>`;
+}
+
+function renderMyTransfers(){
+  const el=document.getElementById('my-transfers-body');
+  if(!el||!currentUser||currentUser.role==='admin')return;
+
+  const myTrans=[];
+  Object.keys(chains).forEach(id=>{
+    chains[id].chain.forEach(b=>{
+      if(b.type==='transfer'&&(b.fromOwner===currentUser.name||b.owner===currentUser.name)){
+        myTrans.push({...b,landId:id});
+      }
+    });
+  });
+
+  if(!myTrans.length){
+    el.innerHTML='<div class="empty"><div class="big">🔄</div><p>No land transfers yet.</p></div>';
+    return;
+  }
+
+  el.innerHTML=`<table class="tbl">
+    <thead><tr>
+      <th>Land ID</th><th>Type</th><th>From</th><th>To</th><th>📄 Document</th><th>Date</th><th></th>
+    </tr></thead><tbody>`+
+  myTrans.map(t=>{
+    const isSent=t.fromOwner===currentUser.name;
+    return`<tr>
+      <td style="font-family:monospace;font-weight:700;color:#1a3a5c">${t.landId}</td>
+      <td>${isSent?'<span class="badge bgy">📤 Sent</span>':'<span class="badge bgg">📥 Received</span>'}</td>
+      <td style="color:#c53030">${t.fromOwner}</td>
+      <td style="color:#276749;font-weight:700">${t.owner}</td>
+      <td style="font-size:11px;color:#6b46c1">${t.document?'📄 '+t.document.name:'—'}</td>
+      <td style="font-size:11px;color:#718096">${t.timestamp}</td>
+      <td><button class="btn bp bsm" onclick="openChain('${t.landId}')">⛓ View</button></td>
+    </tr>`;
+  }).join('')+`</tbody></table>`;
+}
+
+function copyLandId(id){
+  navigator.clipboard.writeText(id).then(()=>toast('✓ Land ID "'+id+'" copied to clipboard!','ok'));
+}
+
+function transferFromMyLands(id){
+  gotoPage('transfer',document.querySelectorAll('.nbtn')[2]);
+  setTimeout(()=>set('tr-id',id),150);
+}
+
+// ═══════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════
+function openM(id){document.getElementById(id).classList.add('on')}
+function closeM(id){document.getElementById(id).classList.remove('on')}
+
+document.querySelectorAll('.mo').forEach(el=>{
+  el.addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
+});
+
+function showAllLands(){renderAllLands();openM('m-all')}
+function showVerify(){document.getElementById('v-result').innerHTML='';openM('m-verify')}
+
+// ═══════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════
+function updateStats(){
+  const ids=Object.keys(chains);
+  // User stats — only their own data
+  if(currentUser&&currentUser.role!=='admin'){
+    const myIds=ids.filter(id=>chains[id].info.currentOwner===currentUser.name);
+    const myVerified=myIds.filter(id=>chains[id].info.verified).length;
+    const myTrans=ids.reduce((s,id)=>s+chains[id].chain.filter(b=>b.type==='transfer'&&(b.fromOwner===currentUser.name||b.owner===currentUser.name)).length,0);
+    const ste=document.getElementById('st-total');
+    if(ste){
+      ste.textContent=myIds.length;
+      document.getElementById('st-pending').textContent=myVerified;
+      document.getElementById('st-transfers').textContent=myTrans;
+    }
+  }
+  // Admin stats — all data
+  const ae=document.getElementById('adm-total');
+  if(ae){
+    const pending=ids.filter(id=>!chains[id].info.verified).length;
+    ae.textContent=ids.length;
+    document.getElementById('adm-verified').textContent=ids.filter(id=>chains[id].info.verified).length;
+    document.getElementById('adm-pending').textContent=pending;
+    document.getElementById('adm-users').textContent=Object.keys(userStore).length;
+  }
+  saveChains();
+}
+
+// ═══════════════════════════════════════════════
+// ADMIN NOTIFICATIONS
+// ═══════════════════════════════════════════════
+let adminNotifs = JSON.parse(localStorage.getItem('lc_notifs')||'[]');
+let unreadCount = adminNotifs.filter(n=>!n.read).length;
+
+function saveNotifs(){ localStorage.setItem('lc_notifs', JSON.stringify(adminNotifs)); }
+
+function toggleAdminNotifs(){
+  const dd=document.getElementById('notif-dropdown');
+  const isOpen=dd.style.display==='block';
+  dd.style.display=isOpen?'none':'block';
+  if(!isOpen){
+    // mark all as read when opened
+    adminNotifs.forEach(n=>n.read=true);
+    unreadCount=0;
+    saveNotifs();
+    updateBell();
+    renderNotifs();
+  }
+}
+
+// Close when clicking outside
+document.addEventListener('click',function(e){
+  const wrap=document.getElementById('admin-bell-wrap');
+  const dd=document.getElementById('notif-dropdown');
+  if(wrap&&dd&&!wrap.contains(e.target)) dd.style.display='none';
+});
+
+function updateBell(){
+  const badge=document.getElementById('notif-badge');
+  if(!badge)return;
+  if(unreadCount>0){
+    badge.style.display='flex';
+    badge.textContent=unreadCount>9?'9+':unreadCount;
+  } else {
+    badge.style.display='none';
+  }
+}
+
+function renderNotifs(){
+  const el=document.getElementById('notif-list');
+  if(!el)return;
+  if(!adminNotifs.length){
+    el.innerHTML='<div style="text-align:center;padding:24px;color:#a0aec0;font-size:13px">No notifications yet</div>';
+    return;
+  }
+  el.innerHTML=[...adminNotifs].reverse().map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}">
+      <div class="notif-icon">${n.icon}</div>
+      <div style="flex:1">
+        <div class="notif-msg"><strong>${n.title}</strong><br>${n.msg}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+function clearAllNotifs(){
+  adminNotifs=[];
+  unreadCount=0;
+  saveNotifs();
+  updateBell();
+  renderNotifs();
+}
+
+async function pushAdminNotif(icon, title, msg){
+  const notif={icon,title,msg,time:new Date().toLocaleString(),read:false};
+  adminNotifs.push(notif);
+  unreadCount++;
+  saveNotifs();
+  updateBell();
+  renderNotifs();
+
+  // Send alert email to admin (no OTP — plain notification message)
+  try{
+    await emailjs.send('service_j6j99hs','template_yw2qgfn',{
+      to_email: ADMIN.email,
+      name: 'LandChain Admin',
+      otp: icon + ' ' + title + '\n\n' + msg + '\n\nTime: ' + notif.time,
+      message: ''
+    });
+  }catch(e){
+    console.warn('Admin email notification failed:',e);
+  }
+}
+function adminTab(tab){
+  ['lands','pending','transfers','users'].forEach(t=>{
+    const btn=document.getElementById('atab-'+t);
+    if(btn)btn.className=t===tab?'btn bp bsm':'btn bo bsm';
+  });
+
+  const ids=Object.keys(chains);
+  let html='';
+
+  if(tab==='lands'){
+    if(!ids.length){html=empty('📭','No lands registered yet.');}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Current Owner</th><th>Area</th><th>Type</th><th>Status</th><th>Blocks</th><th>Action</th>
+      </tr></thead><tbody>`+
+      ids.map(id=>{const lc=chains[id];return`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#1a3a5c">${id}</td>
+        <td>${lc.info.currentOwner}</td>
+        <td>${lc.info.area.toLocaleString()} sq.m</td>
+        <td><span class="badge bgb">${lc.info.type}</span></td>
+        <td>${lc.info.verified?'<span class="badge bgg">✓ Verified</span>':'<span class="badge bgy">⏳ Pending</span>'}</td>
+        <td><span class="badge bgp">${lc.chain.length}</span></td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn bp bsm" onclick="openChain('${id}')">⛓ View</button>
+          ${!lc.info.verified?`<button class="btn bg bsm" onclick="govVerify('${id}');adminTab('lands')">🌫️ Verify</button>`:''}
+        </td>
+      </tr>`}).join('')+`</tbody></table>`;
+    }
+  }
+
+  else if(tab==='pending'){
+    const pend=ids.filter(id=>!chains[id].info.verified);
+    if(!pend.length){
+      html=`<div style="text-align:center;padding:40px;color:#276749">
+        <div style="font-size:40px;margin-bottom:10px">✅</div>
+        <p style="font-weight:700">All lands are verified!</p>
+      </div>`;
+    } else {
+      html=`<div style="background:#fffbeb;border:1px solid #d69e2e;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;color:#744210">
+        ⚠️ ${pend.length} land(s) awaiting fog node verification.
+      </div>
+      <table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Owner</th><th>Address</th><th>Area</th><th>Registered On</th><th>Action</th>
+      </tr></thead><tbody>`+
+      pend.map(id=>{const lc=chains[id];const reg=lc.chain[0];return`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#744210">${id}</td>
+        <td>${lc.info.currentOwner}</td>
+        <td>${lc.info.address}</td>
+        <td>${lc.info.area.toLocaleString()} sq.m</td>
+        <td style="font-size:11px">${reg.timestamp}</td>
+        <td style="display:flex;gap:5px">
+          <button class="btn bg bsm" onclick="govVerify('${id}');adminTab('pending')">🌫️ Verify Now</button>
+          <button class="btn bp bsm" onclick="openChain('${id}')">⛓ View</button>
+        </td>
+      </tr>`}).join('')+`</tbody></table>`;
+    }
+  }
+
+  else if(tab==='transfers'){
+    const all=[];
+    ids.forEach(id=>chains[id].chain.forEach(b=>{if(b.type==='transfer')all.push({...b,landId:id})}));
+    if(!all.length){html=empty('🔄','No ownership transfers yet.');}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>From</th><th>To</th><th>📄 Document</th><th>Note</th><th>Date</th><th></th>
+      </tr></thead><tbody>`+
+      all.map(t=>`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#744210">${t.landId}</td>
+        <td style="color:#c53030">${t.fromOwner}</td>
+        <td style="color:#276749;font-weight:700">${t.owner}</td>
+        <td style="font-size:11px;color:#6b46c1">${t.document?'📄 '+t.document.name:'—'}</td>
+        <td style="font-size:11px">${t.note||'—'}</td>
+        <td style="font-size:11px;color:#718096">${t.timestamp}</td>
+        <td><button class="btn bp bsm" onclick="openChain('${t.landId}')">⛓ View</button></td>
+      </tr>`).join('')+`</tbody></table>`;
+    }
+  }
+
+  else if(tab==='users'){
+    const users=Object.values(userStore);
+    if(!users.length){html=empty('👥','No users registered yet.');}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Full Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Lands Owned</th>
+      </tr></thead><tbody>`+
+      users.map(u=>{
+        const owned=ids.filter(id=>chains[id].info.currentOwner===u.name).length;
+        return`<tr>
+          <td style="font-weight:700">${u.name}</td>
+          <td style="font-family:monospace;color:#2b6cb0">${u.username}</td>
+          <td>${u.email}</td>
+          <td>${u.phone}</td>
+          <td><span class="badge bgp">${owned}</span></td>
+        </tr>`;
+      }).join('')+`</tbody></table>`;
+    }
+  }
+
+  document.getElementById('admin-content').innerHTML=html;
+  updateStats();
+}
+
+function showStatModal(type){
+  const ids=Object.keys(chains);
+  let title='',bg='#1a3a5c',html='';
+
+  if(type==='all'){
+    title='🗺️ All Registered Lands ('+ids.length+')';
+    if(!ids.length){html=empty('📭','No lands registered yet.')}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Current Owner</th><th>Area</th><th>Type</th><th>Status</th><th>Action</th>
+      </tr></thead><tbody>`+
+      ids.map(id=>{const lc=chains[id];return`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#1a3a5c">${id}</td>
+        <td>${lc.info.currentOwner}</td>
+        <td>${lc.info.area.toLocaleString()} sq.m</td>
+        <td><span class="badge bgb">${lc.info.type}</span></td>
+        <td>${lc.info.verified?'<span class="badge bgg">✓ Verified</span>':'<span class="badge bgy">⏳ Pending</span>'}</td>
+        <td><button class="btn bp bsm" onclick="closeM('m-stat');openChain('${id}')">⛓ View</button></td>
+      </tr>`}).join('')+`</tbody></table>`;
+    }
+  }
+
+  else if(type==='pending'){
+    const pend=ids.filter(id=>!chains[id].info.verified);
+    title='⏳ Pending Verification ('+pend.length+')'; bg='#744210';
+    if(!pend.length){html=empty('✅','All registered lands are verified!')}
+    else{
+      html=`<div style="background:#fffbeb;border:1px solid #d69e2e;border-radius:7px;padding:11px;margin-bottom:14px;font-size:13px;color:#744210">
+        ⚠️ These lands cannot be transferred until a Government Officer verifies them.
+      </div><table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Owner</th><th>Address</th><th>Registered On</th><th>Action</th>
+      </tr></thead><tbody>`+
+      pend.map(id=>{const lc=chains[id];const reg=lc.chain[0];return`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#744210">${id}</td>
+        <td>${lc.info.currentOwner}</td><td>${lc.info.address}</td>
+        <td style="font-size:11px">${reg.timestamp}</td>
+        <td style="display:flex;gap:5px">
+          <button class="btn bg bsm" onclick="govVerify('${id}');closeM('m-stat');setTimeout(()=>showStatModal('pending'),100)">✅ Verify</button>
+          <button class="btn bp bsm" onclick="closeM('m-stat');openChain('${id}')">⛓ View</button>
+        </td>
+      </tr>`}).join('')+`</tbody></table>`;
+    }
+  }
+
+  else if(type==='transfers'){
+    title='🔄 All Ownership Transfers'; bg='#744210';
+    const all=[];
+    ids.forEach(id=>chains[id].chain.forEach(b=>{if(b.type==='transfer')all.push({...b,landId:id})}));
+    if(!all.length){html=empty('🔄','No ownership transfers yet.')}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>From</th><th>To</th><th>📄 Document</th><th>Date</th><th>Action</th>
+      </tr></thead><tbody>`+
+      all.map(t=>`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#744210">${t.landId}</td>
+        <td>${t.fromOwner}</td>
+        <td style="color:#276749;font-weight:700">${t.owner}</td>
+        <td style="font-size:11px;color:#6b46c1">${t.document?'📄 '+t.document.name:'—'}</td>
+        <td style="font-size:11px;color:#718096">${t.timestamp}</td>
+        <td><button class="btn bp bsm" onclick="closeM('m-stat');openChain('${t.landId}')">⛓ View</button></td>
+      </tr>`).join('')+`</tbody></table>`;
+    }
+  }
+
+  // ── Admin: Verified lands ──
+  else if(type==='verified'){
+    const veri=ids.filter(id=>chains[id].info.verified);
+    title='✅ Verified Lands ('+veri.length+')'; bg='#276749';
+    if(!veri.length){html=empty('📭','No verified lands yet.')}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Current Owner</th><th>Area</th><th>Type</th><th>Action</th>
+      </tr></thead><tbody>`+
+      veri.map(id=>{const lc=chains[id];return`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#1a3a5c">${id}</td>
+        <td>${lc.info.currentOwner}</td>
+        <td>${lc.info.area.toLocaleString()} sq.m</td>
+        <td><span class="badge bgb">${lc.info.type}</span></td>
+        <td><button class="btn bp bsm" onclick="closeM('m-stat');openChain('${id}')">⛓ View</button></td>
+      </tr>`}).join('')+`</tbody></table>`;
+    }
+  }
+
+  // ── Admin: All users ──
+  else if(type==='users'){
+    title='👥 Registered Users ('+Object.keys(userStore).length+')'; bg='#553c9a';
+    const users=Object.values(userStore);
+    if(!users.length){html=empty('👥','No users registered yet.')}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Full Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Lands Owned</th>
+      </tr></thead><tbody>`+
+      users.map(u=>{
+        const owned=ids.filter(id=>chains[id].info.currentOwner===u.name).length;
+        return`<tr>
+          <td style="font-weight:700">${u.name}</td>
+          <td style="font-family:monospace;color:#2b6cb0">${u.username}</td>
+          <td>${u.email}</td>
+          <td>${u.phone}</td>
+          <td><span class="badge bgp">${owned}</span></td>
+        </tr>`;
+      }).join('')+`</tbody></table>`;
+    }
+  }
+
+  // ── User: My lands ──
+  else if(type==='my-lands'){
+    if(!currentUser){return}
+    const myIds=ids.filter(id=>chains[id].info.currentOwner===currentUser.name);
+    title='🗺️ My Registered Lands ('+myIds.length+')'; bg='#1a3a5c';
+    if(!myIds.length){html=empty('📭','You have no registered lands yet.')}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Address</th><th>Area</th><th>Type</th><th>Status</th><th>Action</th>
+      </tr></thead><tbody>`+
+      myIds.map(id=>{const lc=chains[id];return`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#1a3a5c">${id}</td>
+        <td>${lc.info.address}</td>
+        <td>${lc.info.area.toLocaleString()} sq.m</td>
+        <td><span class="badge bgb">${lc.info.type}</span></td>
+        <td>${lc.info.verified?'<span class="badge bgg">✓ Verified</span>':'<span class="badge bgy">⏳ Pending</span>'}</td>
+        <td><button class="btn bp bsm" onclick="closeM('m-stat');openChain('${id}')">⛓ View</button></td>
+      </tr>`}).join('')+`</tbody></table>`;
+    }
+  }
+
+  // ── User: My verified lands ──
+  else if(type==='my-verified'){
+    if(!currentUser){return}
+    const myVeri=ids.filter(id=>chains[id].info.currentOwner===currentUser.name&&chains[id].info.verified);
+    title='✅ My Verified Lands ('+myVeri.length+')'; bg='#276749';
+    if(!myVeri.length){html=empty('⏳','None of your lands are verified yet.')}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Address</th><th>Area</th><th>Type</th><th>Action</th>
+      </tr></thead><tbody>`+
+      myVeri.map(id=>{const lc=chains[id];return`<tr>
+        <td style="font-family:monospace;font-weight:700;color:#1a3a5c">${id}</td>
+        <td>${lc.info.address}</td>
+        <td>${lc.info.area.toLocaleString()} sq.m</td>
+        <td><span class="badge bgb">${lc.info.type}</span></td>
+        <td><button class="btn bp bsm" onclick="closeM('m-stat');openChain('${id}')">⛓ View</button></td>
+      </tr>`}).join('')+`</tbody></table>`;
+    }
+  }
+
+  // ── User: My transfers ──
+  else if(type==='my-transfers'){
+    if(!currentUser){return}
+    const myTrans=[];
+    ids.forEach(id=>chains[id].chain.forEach(b=>{
+      if(b.type==='transfer'&&(b.fromOwner===currentUser.name||b.owner===currentUser.name))
+        myTrans.push({...b,landId:id});
+    }));
+    title='🔄 My Transfers ('+myTrans.length+')'; bg='#744210';
+    if(!myTrans.length){html=empty('🔄','No land transfers yet.')}
+    else{
+      html=`<table class="tbl"><thead><tr>
+        <th>Land ID</th><th>Type</th><th>From</th><th>To</th><th>📄 Document</th><th>Date</th><th></th>
+      </tr></thead><tbody>`+
+      myTrans.map(t=>{
+        const isSent=t.fromOwner===currentUser.name;
+        return`<tr>
+          <td style="font-family:monospace;font-weight:700;color:#744210">${t.landId}</td>
+          <td>${isSent?'<span class="badge bgy">📤 Sent</span>':'<span class="badge bgg">📥 Received</span>'}</td>
+          <td style="color:#c53030">${t.fromOwner}</td>
+          <td style="color:#276749;font-weight:700">${t.owner}</td>
+          <td style="font-size:11px;color:#6b46c1">${t.document?'📄 '+t.document.name:'—'}</td>
+          <td style="font-size:11px;color:#718096">${t.timestamp}</td>
+          <td><button class="btn bp bsm" onclick="closeM('m-stat');openChain('${t.landId}')">⛓ View</button></td>
+        </tr>`;
+      }).join('')+`</tbody></table>`;
+    }
+  }
+
+  document.getElementById('m-stat-title').textContent=title;
+  document.getElementById('m-stat-h').style.background=bg;
+  document.getElementById('m-stat-body').innerHTML=html;
+  openM('m-stat');
+}
+
+// ═══════════════════════════════════════════════
+// REGISTER
+// ═══════════════════════════════════════════════
+async function registerLand(){
+  if(!requireLogin())return;
+
+  const id=get('r-id'),owner=get('r-owner'),address=get('r-address'),area=get('r-area');
+  const type=document.getElementById('r-type').value;
+  const purchase=get('r-purchase'),neighbors=get('r-neighbors');
+  const leased=document.getElementById('r-leased').value;
+
+  if(!id||!owner||!address||!area){toast('Fill Land ID, Owner, Address and Area.','err');return}
+  if(chains[id]){toast('Land ID '+id+' already has a blockchain!','err');return}
+  if(parseFloat(area)<=0){toast('Area must be greater than 0.','err');return}
+
+  // ── Document name verification ──
+  if(regDoc){
+    const check = verifyDocNames(regDoc, [owner]);
+    if(!check.ok){
+      if(check.method==='no-text'){
+        showDocError('reg-result',
+          '⚠️ Document Text Unreadable',
+          check.warn,
+          [owner], []);
+        return;
+      }
+      showDocError('reg-result',
+        '❌ Document Mismatch — Registration Blocked',
+        `The owner name entered does not match the uploaded document.<br>
+         The document must contain the owner name exactly as entered in the form.`,
+        check.missing, []);
+      return;
+    }
+  }
+
+  const btn=document.getElementById('regBtn');
+  btn.disabled=true;btn.innerHTML='⏳ Processing...';
+  await runPipe();
+
+  const f=[id,owner,address,area,type,purchase,leased];
+  const mRoot=merkle(f);
+  const ipfs=cid({id,owner,area});
+  const gHash=sh('GENESIS'+id+owner);
+  const tx='0x'+mkhash({id,owner});
+  const t=ts();
+
+  chains[id]={
+    info:{id,currentOwner:owner,address,area:parseFloat(area),type,leased,verified:false},
+    chain:[{num:0,type:'reg',hash:gHash,prevHash:'0000000000000000',
+      action:'LAND REGISTERED',owner,address,area:parseFloat(area),
+      landType:type,purchase,neighbors,leased,
+      merkleRoot:mRoot,ipfsCid:ipfs,txHash:tx,timestamp:t,
+      registeredBy:currentUser.username,
+      document:regDoc?{name:regDoc.name,type:regDoc.type,size:regDoc.size,ipfsHash:regDoc.hash,uploadedAt:regDoc.at}:null,
+      note:'First registration — blockchain created'}]
+  };
+
+  updateStats();
+
+  document.getElementById('reg-result').innerHTML=`
+    <div class="card">
+      <div class="ch" style="background:#276749">✅ Fog Node Approved — Blockchain Created for ${id}</div>
+      <div class="cb">
+        <div class="dr"><span class="dk">Land ID</span><span class="dv">${id}</span></div>
+        <div class="dr"><span class="dk">First Owner</span><span class="dv">${owner}</span></div>
+        <div class="dr"><span class="dk">Area</span><span class="dv">${area} sq.m</span></div>
+        <div class="dr"><span class="dk">Registered By</span><span class="dv">${currentUser.icon} ${currentUser.username} (${currentUser.label})</span></div>
+        <div class="dr"><span class="dk">Genesis Block</span><span class="dv">#0</span></div>
+        <div class="dr"><span class="dk">📄 Land Document</span><span class="dv">${regDoc?`<span style="color:#276749;font-weight:700">${regDoc.name}</span><br><span style="font-family:monospace;font-size:10px;color:#6b46c1">${regDoc.hash}</span>`:'<span style="color:#a0aec0">No document uploaded</span>'}</span></div>
+        <div class="dr"><span class="dk">Merkle Root</span><span class="dv" style="font-family:monospace;font-size:11px">${mRoot}</span></div>
+        <div class="dr"><span class="dk">IPFS CID</span><span class="dv" style="font-family:monospace;font-size:11px">${ipfs}</span></div>
+        <div class="dr"><span class="dk">Tx Hash</span><span class="dv" style="font-family:monospace;font-size:11px">${tx.slice(0,26)}...</span></div>
+        <div style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn bp bsm" onclick="openChain('${id}')">⛓ View Blockchain</button>
+          <button class="btn bo bsm" onclick="showAllLands()">📋 All Lands</button>
+        </div>
+      </div>
+    </div>`;
+
+  toast('⛓ New blockchain created for '+id,'ok');
+  // 🔔 Notify admin — new land registered
+  pushAdminNotif('🗺️','New Land Registered',
+    `Land ID: ${id} | Owner: ${owner} | Area: ${area} sq.m | Type: ${type} | Address: ${address}`);
+  regDoc=null;clearRegDoc();
+  btn.disabled=false;btn.innerHTML='🌫️ Submit to Fog Node';
+  // Clear all form fields after successful registration
+  ['r-id','r-address','r-area','r-purchase','r-neighbors'].forEach(x=>set(x,''));
+  if(currentUser) set('r-owner', currentUser.name);
+  document.getElementById('r-type').selectedIndex=0;
+  document.getElementById('r-leased').selectedIndex=0;
+  resetPipe();
+  renderMyLands();
+}
+
+function clearRegForm(){
+  ['r-id','r-owner','r-address','r-area','r-purchase','r-neighbors'].forEach(id=>set(id,''));
+  document.getElementById('r-type').selectedIndex=0;
+  document.getElementById('r-leased').selectedIndex=0;
+  document.getElementById('reg-result').innerHTML='';
+  regDoc=null; clearRegDoc();
+  resetPipe();
+}
+
+// ═══════════════════════════════════════════════
+// PIPELINE
+// ═══════════════════════════════════════════════
+function resetPipe(){for(let i=1;i<=5;i++)document.getElementById('pip'+i).className='ps'}
+async function runPipe(){
+  resetPipe();
+  for(let i=1;i<=5;i++){
+    document.getElementById('pip'+i).className='ps act';
+    await wait(550);
+    document.getElementById('pip'+i).className='ps done';
+    await wait(120);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// TRANSFER
+// ═══════════════════════════════════════════════
+function resetTransfer(){
+  tgtId=null;
+  ['tr-id','tr-owner','tr-addr','tr-note'].forEach(id=>set(id,''));
+  document.getElementById('tr-fog-out').style.display='none';
+  document.getElementById('tr-result').innerHTML='';
+  clearDoc();lockStep2();
+}
+
+function resetFogCheck(){
+  document.getElementById('tr-fog-out').style.display='none';
+  lockStep2();tgtId=null;
+}
+
+function lockStep2(){
+  const c=document.getElementById('tr-step2');
+  c.style.opacity='.35';c.style.pointerEvents='none';
+}
+
+function unlockStep2(lc){
+  document.getElementById('tr-info').innerHTML=
+    `✅ Fog Node Verified — Current Owner: <strong>${lc.info.currentOwner}</strong> | Land: <strong>${lc.info.id}</strong> | Area: <strong>${lc.info.area.toLocaleString()} sq.m</strong>`;
+  const c=document.getElementById('tr-step2');
+  c.style.opacity='1';c.style.pointerEvents='all';
+}
+
+async function fogCheck(){
+  const id=get('tr-id');
+  const out=document.getElementById('tr-fog-out');
+  if(!id){toast('Enter a Land ID.','err');return}
+  out.style.display='block';
+  out.innerHTML=fogBox('checking','🌫️ Fog node scanning local blockchain records...',[]);
+  await wait(900);
+
+  const lc=chains[id];
+  const checks=[
+    {t:'Land ID exists on blockchain',ok:!!lc},
+    {t:'Land is government verified',ok:!!(lc&&lc.info.verified)},
+    {t:'Blockchain chain integrity valid',ok:chainOk(lc)},
+    {t:'Land not under active dispute',ok:true}
+  ];
+  const pass=checks.every(c=>c.ok);
+
+  if(!pass){
+    const why=!lc?'Land not found on this fog node.':!lc.info.verified?'Land must be government verified before transfer.':'Chain integrity failed.';
+    out.innerHTML=fogBox('fail','❌ Fog Node Rejected — '+why,checks);
+    lockStep2();return;
+  }
+  tgtId=id;
+  out.innerHTML=fogBox('pass','✅ Fog Node Approved — Enter new owner details below.',checks);
+  unlockStep2(lc);
+}
+
+function chainOk(lc){
+  if(!lc)return false;
+  for(let i=1;i<lc.chain.length;i++)if(lc.chain[i].prevHash!==lc.chain[i-1].hash)return false;
+  return true;
+}
+
+function fogBox(status,msg,checks){
+  const bg=status==='pass'?'#f0fff4':status==='fail'?'#fff5f5':'#fffff0';
+  const br=status==='pass'?'#38a169':status==='fail'?'#e53e3e':'#d69e2e';
+  const co=status==='pass'?'#276749':status==='fail'?'#c53030':'#744210';
+  const rows=checks.map(c=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:5px;background:${c.ok?'#f0fff4':'#fff5f5'};margin-bottom:4px;font-size:12px;color:${c.ok?'#276749':'#c53030'}"><span>${c.ok?'✅':'❌'}</span><span>${c.t}</span></div>`).join('');
+  return`<div style="background:${bg};border:1.5px solid ${br};border-radius:8px;padding:13px"><div style="font-weight:700;color:${co};font-size:13px;margin-bottom:8px">${msg}</div>${rows}</div>`;
+}
+
+async function doTransfer(){
+  const newOwner=get('tr-owner'),newAddr=get('tr-addr'),note=get('tr-note')||'Ownership transferred';
+  if(!tgtId){toast('Run fog node check first.','err');return}
+  if(!newOwner){toast('Enter new owner name.','err');return}
+  if(!newAddr){toast('Enter new owner address.','err');return}
+  if(!docData){toast('Upload the sale deed document.','err');return}
+
+  const lc=chains[tgtId];
+  const currentOwner = lc.info.currentOwner;
+
+  // ── Document name verification: both seller and buyer must appear ──
+  const check = verifyDocNames(docData, [currentOwner, newOwner]);
+  if(!check.ok){
+    if(check.method==='no-text'){
+      showDocError('tr-result',
+        '⚠️ Document Text Unreadable',
+        check.warn,
+        [currentOwner, newOwner], []);
+      return;
+    }
+    // Show which names are missing
+    const found = [currentOwner, newOwner].filter(n => !check.missing.includes(n));
+    showDocError('tr-result',
+      '❌ Sale Deed Mismatch — Transfer Blocked',
+      `The sale deed must contain both the <strong>current owner (Seller)</strong> and the <strong>new owner (Buyer)</strong> names exactly as entered.`,
+      check.missing, found);
+    return;
+  }
+
+  const prev=lc.chain[lc.chain.length-1];
+  const hash=sh(prev.hash+'TR'+newOwner+Date.now());
+  const block={
+    num:lc.chain.length,type:'transfer',hash,prevHash:prev.hash,
+    action:'OWNERSHIP TRANSFERRED',fromOwner:lc.info.currentOwner,
+    owner:newOwner,address:newAddr,timestamp:ts(),note,
+    txHash:'0x'+mkhash({id:tgtId,newOwner}),
+    document:{name:docData.name,type:docData.type,size:docData.size,ipfsHash:docData.hash,uploadedAt:docData.at}
+  };
+
+  lc.chain.push(block);
+  lc.info.currentOwner=newOwner;
+  lc.info.address=newAddr;
+  lc.info.verified=false;
+  updateStats();
+
+  document.getElementById('tr-result').innerHTML=`
+    <div class="card">
+      <div class="ch" style="background:#276749">✅ Transfer Complete — Block #${block.num} Added to ${tgtId}</div>
+      <div class="cb">
+        <div class="dr"><span class="dk">Land ID</span><span class="dv">${tgtId}</span></div>
+        <div class="dr"><span class="dk">Previous Owner</span><span class="dv">${block.fromOwner}</span></div>
+        <div class="dr"><span class="dk">New Owner</span><span class="dv">${newOwner}</span></div>
+        <div class="dr"><span class="dk">New Address</span><span class="dv">${newAddr}</span></div>
+        <div class="dr"><span class="dk">Block Number</span><span class="dv">#${block.num}</span></div>
+        <div class="dr"><span class="dk">Tx Hash</span><span class="dv" style="font-family:monospace;font-size:11px">${block.txHash.slice(0,26)}...</span></div>
+        <div class="dr"><span class="dk">📄 Sale Deed</span><span class="dv"><span style="color:#276749;font-weight:700">${docData.name}</span><br><span style="font-family:monospace;font-size:10px;color:#6b46c1">${docData.hash}</span></span></div>
+        <div style="margin-top:14px">
+          <button class="btn bp bsm" onclick="openChain('${tgtId}')">⛓ View Updated Blockchain</button>
+        </div>
+      </div>
+    </div>`;
+
+  toast('🔄 Transfer complete! Block #'+block.num+' added to '+tgtId,'ok');
+  // 🔔 Notify admin — land ownership transferred
+  pushAdminNotif('🔄','Land Ownership Transferred',
+    `Land ID: ${tgtId} | From: ${block.fromOwner} | To: ${newOwner} | Document: ${_uploadedDoc?_uploadedDoc.name:'No document'}`);
+  clearDoc();lockStep2();
+}
+
+// ═══════════════════════════════════════════════
+// DOCUMENT UPLOAD
+// ═══════════════════════════════════════════════
+function dropFile(e){
+  e.preventDefault();
+  const dz=document.getElementById('dz');
+  dz.style.borderColor='#cbd5e0';dz.style.background='#f7fafc';
+  const f=e.dataTransfer.files[0];if(f)readFile(f);
+}
+function pickFile(inp){const f=inp.files[0];if(f)readFile(f)}
+
+function readFile(f){
+  const ok=['application/pdf','image/jpeg','image/png','image/jpg'];
+  if(!ok.includes(f.type)){toast('Only PDF, JPG, PNG supported.','err');return}
+  if(f.size>10*1024*1024){toast('Max file size 10MB.','err');return}
+  const r=new FileReader();
+  r.onload=async function(e){
+    const hash='Qm'+sh(f.name+f.size+f.lastModified).toUpperCase()+sh(e.target.result.toString().slice(0,100)).toUpperCase();
+
+    // ── Extract text from PDF so we can validate names ──
+    let extractedText = '';
+    if(f.type==='application/pdf'){
+      try{
+        const typedArr = new Uint8Array(await f.arrayBuffer());
+        const pdf = await pdfjsLib.getDocument({data: typedArr}).promise;
+        for(let p=1;p<=pdf.numPages;p++){
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          extractedText += content.items.map(i=>i.str).join(' ') + ' ';
+        }
+      }catch(ex){ console.warn('PDF text extract failed:',ex); }
+    }
+
+    docData={name:f.name,type:f.type,size:f.size,hash,content:e.target.result,extractedText,at:ts()};
+    document.getElementById('doc-ico').textContent=f.type==='application/pdf'?'📋':'🖼️';
+    document.getElementById('doc-nm').textContent=f.name;
+    document.getElementById('doc-mt').textContent=(f.size/1024).toFixed(1)+' KB | '+(f.type==='application/pdf'?'PDF':'Image')+' | '+ts();
+    document.getElementById('doc-hs').textContent='IPFS: '+hash;
+    document.getElementById('doc-prev').style.display='block';
+    if(f.type.startsWith('image/')){
+      document.getElementById('img-tag').src=e.target.result;
+      document.getElementById('img-prev').style.display='block';
+    }else document.getElementById('img-prev').style.display='none';
+    const dz=document.getElementById('dz');
+    dz.style.borderColor='#38a169';dz.style.background='#f0fff4';
+    document.getElementById('dz-icon').textContent='✅';
+    toast('📄 Document uploaded!','ok');
+  };
+  r.readAsDataURL(f);
+}
+
+function clearDoc(){
+  docData=null;
+  document.getElementById('doc-prev').style.display='none';
+  const dz=document.getElementById('dz');
+  if(dz){
+    dz.style.borderColor='#cbd5e0';dz.style.background='#f7fafc';
+    document.getElementById('dz-icon').textContent='📄';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// GOVERNMENT VERIFY
+// ═══════════════════════════════════════════════
+function govVerify(id){
+  if(!requireLogin())return;
+  const lc=chains[id];if(!lc)return;
+  if(lc.info.verified){toast('Already verified by fog node!','err');return}
+  const prev=lc.chain[lc.chain.length-1];
+  const hash=sh(prev.hash+'VERIFY'+id);
+  lc.chain.push({num:lc.chain.length,type:'verify',hash,prevHash:prev.hash,
+    action:'FOG NODE VERIFIED',owner:lc.info.currentOwner,timestamp:ts(),
+    verifiedBy:'FOG-NODE-001',
+    note:'Automatically verified by Fog Node (FOG-NODE-001)'});
+  lc.info.verified=true;
+  saveChains();
+  updateStats();
+  toast('✅ '+id+' verified by Fog Node!','ok');
+  // 🔔 Notify admin — land verified
+  pushAdminNotif('✅','Land Verified by Fog Node',
+    `Land ID: ${id} | Owner: ${lc.info.currentOwner} | Area: ${lc.info.area.toLocaleString()} sq.m | Verified by: FOG-NODE-001`);
+}
+
+// ═══════════════════════════════════════════════
+// OPEN CHAIN POPUP
+// ═══════════════════════════════════════════════
+function openChain(id){
+  closeM('m-all');closeM('m-stat');
+  const lc=chains[id];if(!lc)return;
+  document.getElementById('m-chain-title').textContent='⛓ '+id+' — Blockchain ('+lc.chain.length+' blocks)';
+
+  const history=lc.chain.map(b=>{
+    if(b.type==='reg') return`Block #0 — <b>${b.owner}</b> registered as first owner (${b.timestamp})`;
+    if(b.type==='transfer') return`Block #${b.num} — From <b>${b.fromOwner}</b> to <b>${b.owner}</b> (${b.timestamp})`;
+    if(b.type==='verify') return`Block #${b.num} — Verified by Government Officer (${b.timestamp})`;
+    return`Block #${b.num}`;
+  });
+
+  let html=`
+    <div class="sl2">📋 Current Details</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div class="dr"><span class="dk">Land ID</span><span class="dv">${lc.info.id}</span></div>
+      <div class="dr"><span class="dk">Current Owner</span><span class="dv">${lc.info.currentOwner}</span></div>
+      <div class="dr"><span class="dk">Address</span><span class="dv">${lc.info.address}</span></div>
+      <div class="dr"><span class="dk">Area</span><span class="dv">${lc.info.area.toLocaleString()} sq.m</span></div>
+      <div class="dr"><span class="dk">Type</span><span class="dv">${lc.info.type}</span></div>
+      <div class="dr"><span class="dk">Status</span><span class="dv">${lc.info.verified?'<span class="badge bgg">✓ Verified</span>':'<span class="badge bgy">⏳ Pending</span>'}</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn bg bsm" onclick="govVerify('${id}');closeM('m-chain');setTimeout(()=>openChain('${id}'),150)">🌫️ Fog Verify</button>
+      <button class="btn by bsm" onclick="closeM('m-chain');gotoPage('transfer',document.querySelectorAll('.nbtn')[2]);setTimeout(()=>set('tr-id','${id}'),100)">🔄 Transfer</button>
+    </div>
+    <div class="sl2">⛓ Blockchain — Full Ownership History</div>
+    <div class="cscroll">`;
+
+  lc.chain.forEach((b,i)=>{
+    if(i>0)html+=`<div class="carr">→</div>`;
+    const lbl={reg:'🟢 REGISTERED #'+b.num,verify:'🌫️ FOG VERIFIED #'+b.num,transfer:'🟡 TRANSFER #'+b.num}[b.type];
+    html+=`<div class="blk ${b.type}">
+      <div class="bh">${lbl}</div>
+      <div class="bb">
+        <span class="bk">Hash: </span><span class="bh2">${sHash(b.hash)}</span><br>
+        <span class="bk">Prev: </span><span class="bh2">${sHash(b.prevHash)}</span><br>
+        ${b.owner?`<span class="bk">Owner: </span><span class="bv">${b.owner}</span><br>`:''}
+        ${b.fromOwner?`<span class="bk">From: </span><span class="bv">${b.fromOwner}</span><br>`:''}
+        ${b.area?`<span class="bk">Area: </span><span class="bv">${b.area} sqm</span><br>`:''}
+        ${b.merkleRoot?`<span class="bk">Merkle:</span><span class="bh2">${sHash(b.merkleRoot)}</span><br>`:''}
+        ${b.document?`<span class="bk">📄: </span><span class="bv" style="font-size:9px;color:#276749">${b.document.name}</span><br>`:''}
+        <span class="bk">Time: </span><span class="bv" style="font-size:9px">${b.timestamp}</span>
+      </div>
+    </div>`;
+  });
+
+  html+=`</div>
+    <div class="sl2">📜 Ownership History Summary</div>
+    ${history.map((h,i)=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;font-size:12px;color:#4a5568">
+      <span style="background:#ebf8ff;color:#2b6cb0;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${i}</span>
+      <span>${h}</span></div>`).join('')}`;
+
+  document.getElementById('m-chain-body').innerHTML=html;
+  openM('m-chain');
+}
+
+// ═══════════════════════════════════════════════
+// ALL LANDS POPUP
+// ═══════════════════════════════════════════════
+function renderAllLands(){
+  const q=(document.getElementById('m-search')?.value||'').toLowerCase();
+  const el=document.getElementById('m-all-grid');
+  const ids=Object.keys(chains).filter(id=>id.toLowerCase().includes(q)||chains[id].info.currentOwner.toLowerCase().includes(q));
+  el.innerHTML=ids.length?ids.map(id=>landCard(chains[id])).join(''):empty('🔍','No records found.');
+}
+
+function landCard(lc){
+  const id=lc.info.id;
+  const mini=lc.chain.map((b,i)=>(i>0?'<span class="ma">→</span>':'')+`<span class="mb ${b.type}">${{reg:'#0 Reg',verify:'#'+b.num+' Verify',transfer:'#'+b.num+' Transfer'}[b.type]}</span>`).join('');
+  return`<div class="lcard" onclick="openChain('${id}')">
+    <div class="lh"><span class="lid">${id}</span>${lc.info.verified?'<span class="badge bgg">✓ Verified</span>':'<span class="badge bgy">⏳ Pending</span>'}</div>
+    <div class="lb">
+      <div class="lr"><span class="lk">Current Owner</span><span class="lv">${lc.info.currentOwner}</span></div>
+      <div class="lr"><span class="lk">Address</span><span class="lv">${lc.info.address}</span></div>
+      <div class="lr"><span class="lk">Area</span><span class="lv">${lc.info.area.toLocaleString()} sq.m</span></div>
+      <div class="lr"><span class="lk">Type</span><span class="lv">${lc.info.type}</span></div>
+      <div class="lr"><span class="lk">Blockchain</span><span class="lv"><span class="badge bgp">${lc.chain.length} blocks</span></span></div>
+    </div>
+    <div class="mchain">${mini}</div>
+    <div class="lft">
+      <button class="btn bp bsm" onclick="event.stopPropagation();openChain('${id}')">⛓ View Chain</button>
+      <button class="btn bg bsm" onclick="event.stopPropagation();govVerify('${id}');renderAllLands()">✅ Verify</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// VERIFY OWNERSHIP
+// ═══════════════════════════════════════════════
+function qv(id,owner,addr,area){
+  set('v-id',id);set('v-owner',owner);set('v-addr',addr);
+  document.getElementById('v-area').value=area;
+  doVerify();
+}
+
+function doVerify(){
+  const id=get('v-id'),owner=get('v-owner'),addr=get('v-addr'),area=parseFloat(document.getElementById('v-area').value);
+  const el=document.getElementById('v-result');
+  if(!id||!owner){toast('Enter Land ID and Owner Name.','err');return}
+  const lc=chains[id];
+  if(!lc){
+    el.innerHTML=vbox('error','❌ Land Not Found',`No blockchain for <strong>${id}</strong>.`,
+      [{l:'Land ID',v:id,ok:false},{l:'Status',v:'NOT REGISTERED',ok:false}],null);return;
+  }
+  const ownerOk=lc.info.currentOwner.toLowerCase()===owner.toLowerCase();
+  const addrOk=!addr||lc.info.address.toLowerCase()===addr.toLowerCase();
+  const areaOk=!area||lc.info.area===area;
+  const g=lc.chain[0];
+  const recomp=merkle([g.owner,g.address,String(g.area),g.landType,g.purchase||'',g.leased]);
+  const merkOk=recomp===g.merkleRoot;
+  let cOk=true;for(let i=1;i<lc.chain.length;i++)if(lc.chain[i].prevHash!==lc.chain[i-1].hash){cOk=false;break}
+  const allOk=ownerOk&&addrOk&&areaOk&&merkOk&&cOk;
+  const hist=lc.chain.map(b=>{
+    if(b.type==='reg')return`Block #0 — <b>${b.owner}</b> (First Owner, ${b.timestamp})`;
+    if(b.type==='transfer')return`Block #${b.num} — From <b>${b.fromOwner}</b> to <b>${b.owner}</b> (${b.timestamp})`;
+    if(b.type==='verify')return`Block #${b.num} — Verified by Government (${b.timestamp})`;
+    return`Block #${b.num}`;
+  });
+  const chks=[
+    {l:'Land ID exists',v:id,ok:true},
+    {l:'Current owner matches',v:ownerOk?`✓ "${lc.info.currentOwner}"`:` ❌ Claimed:"${owner}" Actual:"${lc.info.currentOwner}"`,ok:ownerOk},
+    {l:'Address matches',v:addrOk?`✓ "${lc.info.address}"`:` ❌ Mismatch`,ok:addrOk},
+    {l:'Area matches',v:areaOk?`✓ ${lc.info.area} sq.m`:` ❌ Claimed:${area} Actual:${lc.info.area}`,ok:areaOk},
+    {l:'Merkle root integrity',v:merkOk?'✓ Not tampered':'❌ Data tampered',ok:merkOk},
+    {l:'Chain integrity',v:cOk?'✓ All blocks linked':'❌ Chain broken',ok:cOk},
+  ];
+  el.innerHTML=vbox(allOk?'success':'error',
+    allOk?'✅ Ownership Verified':'❌ Verification Failed',
+    allOk?`<b>${owner}</b> is confirmed as current owner of <b>${id}</b>.`:
+          `Claimed details do not match blockchain record for <b>${id}</b>.`,
+    chks,hist);
+}
+
+function vbox(type,title,desc,chks,hist){
+  const bg=type==='success'?'#f0fff4':'#fff5f5';
+  const br=type==='success'?'#38a169':'#e53e3e';
+  const hbg=type==='success'?'#276749':'#c53030';
+  const rows=chks.map(c=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:12px;gap:10px"><span style="color:#718096;font-size:10px;font-weight:700;text-transform:uppercase;flex-shrink:0">${c.l}</span><span style="font-weight:600;text-align:right;color:${c.ok?'#276749':'#c53030'}">${c.v}</span></div>`).join('');
+  const h=hist?`<div style="margin-top:13px"><div style="font-size:10px;font-weight:700;color:#4a5568;text-transform:uppercase;margin-bottom:7px">📜 Ownership History</div>${hist.map((x,i)=>`<div style="display:flex;gap:7px;align-items:flex-start;margin-bottom:6px;font-size:12px;color:#4a5568"><span style="background:#ebf8ff;color:#2b6cb0;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${i}</span><span>${x}</span></div>`).join('')}</div>`:'';
+  return`<div style="background:${bg};border:2px solid ${br};border-radius:10px;overflow:hidden"><div style="background:${hbg};color:#fff;padding:11px 16px;font-size:14px;font-weight:700">${title}</div><div style="padding:14px"><p style="font-size:13px;color:#4a5568;margin-bottom:11px">${desc}</p>${rows}${h}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════
+// TOAST + UTILS
+// ═══════════════════════════════════════════════
+function toast(msg,type){const el=document.getElementById('toast');el.textContent=msg;el.className='toast '+type;setTimeout(()=>el.className='toast',3200)}
+function get(id){return document.getElementById(id).value.trim()}
+function set(id,v){document.getElementById(id).value=v}
+function empty(ico,msg){return`<div class="empty"><div class="big">${ico}</div><p>${msg}</p></div>`}
+
+// ═══════════════════════════════════════════════
+// PRELOAD DEMO DATA
+// ═══════════════════════════════════════════════
+window.onload=function(){
+  // KH-2024-001: Amit Singh → Verified → Transfer to Rajan → Verified
+  const h0=sh('GENkh001amit'),h1=sh(h0+'VERkh001'),h2=sh(h1+'TRkh001rajan'),h3=sh(h2+'VERkh001rajan');
+  chains['KH-2024-001']={
+    info:{id:'KH-2024-001',currentOwner:'Rajan Kumar',address:'Ludhiana, Punjab',area:3200,type:'Agricultural',leased:'No',verified:true},
+    chain:[
+      {num:0,type:'reg',hash:h0,prevHash:'0000000000000000',owner:'Amit Singh',address:'Ludhiana, Punjab',area:3200,landType:'Agricultural',purchase:'2020-01-01',leased:'No',merkleRoot:merkle(['Amit Singh','Ludhiana, Punjab','3200','Agricultural','2020-01-01','No']),ipfsCid:'QmABC001',txHash:'0x'+sh('kh001a'),timestamp:'01/01/2020, 10:00:00',note:'First registration — blockchain created'},
+      {num:1,type:'verify',hash:h1,prevHash:h0,owner:'Amit Singh',timestamp:'15/02/2020, 14:00:00',note:'Verified by Government Officer'},
+      {num:2,type:'transfer',hash:h2,prevHash:h1,fromOwner:'Amit Singh',owner:'Rajan Kumar',address:'Ludhiana, Punjab',timestamp:'10/06/2023, 09:30:00',note:'Sale deed June 2023',txHash:'0x'+sh('kh001r'),document:{name:'SaleDeed_KH2024.pdf',type:'application/pdf',size:102400,ipfsHash:'QmSALE001',uploadedAt:'10/06/2023, 09:00:00'}},
+      {num:3,type:'verify',hash:h3,prevHash:h2,owner:'Rajan Kumar',timestamp:'25/06/2023, 11:00:00',note:'Verified by Government Officer'},
+    ]
+  };
+
+  // DL-2024-022: Priya Sharma — registered, pending
+  const d0=sh('GENdl022priya');
+  chains['DL-2024-022']={
+    info:{id:'DL-2024-022',currentOwner:'Priya Sharma',address:'Dwarka, New Delhi',area:1500,type:'Residential',leased:'No',verified:false},
+    chain:[
+      {num:0,type:'reg',hash:d0,prevHash:'0000000000000000',owner:'Priya Sharma',address:'Dwarka, New Delhi',area:1500,landType:'Residential',purchase:'2024-02-10',leased:'No',merkleRoot:merkle(['Priya Sharma','Dwarka, New Delhi','1500','Residential','2024-02-10','No']),ipfsCid:'QmFGH022',txHash:'0x'+sh('dl022p'),timestamp:'10/02/2024, 15:00:00',note:'First registration — blockchain created'},
+    ]
+  };
+
+  // HR-2024-009: Govt → Verified → Transfer to Suresh Patel
+  const g0=sh('GENhr009govt'),g1=sh(g0+'VERhr009'),g2=sh(g1+'TRhr009suresh');
+  chains['HR-2024-009']={
+    info:{id:'HR-2024-009',currentOwner:'Suresh Patel (Lease)',address:'Gurugram, Haryana',area:12000,type:'Government',leased:'Yes',verified:false},
+    chain:[
+      {num:0,type:'reg',hash:g0,prevHash:'0000000000000000',owner:'Govt of India',address:'Gurugram, Haryana',area:12000,landType:'Government',purchase:'2015-03-01',leased:'No',merkleRoot:merkle(['Govt of India','Gurugram, Haryana','12000','Government','2015-03-01','No']),ipfsCid:'QmKLM009',txHash:'0x'+sh('hr009g'),timestamp:'01/03/2015, 09:00:00',note:'First registration — blockchain created'},
+      {num:1,type:'verify',hash:g1,prevHash:g0,owner:'Govt of India',timestamp:'20/03/2015, 12:00:00',note:'Verified by Government Officer'},
+      {num:2,type:'transfer',hash:g2,prevHash:g1,fromOwner:'Govt of India',owner:'Suresh Patel (Lease)',address:'Gurugram, Haryana',timestamp:'01/07/2024, 10:00:00',note:'Government lease to private entity',txHash:'0x'+sh('hr009s'),document:{name:'LeaseDeed_HR2024.pdf',type:'application/pdf',size:204800,ipfsHash:'QmLEASE009',uploadedAt:'01/07/2024, 09:30:00'}},
+    ]
+  };
+
+  updateStats();
+};
+</script>
+</body>
+</html>

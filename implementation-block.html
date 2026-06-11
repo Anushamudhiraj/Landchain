@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LandChain — Land Registration Implementation Block</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0f4f8;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      color: #1a3a5c;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 28px;
+    }
+
+    /* ═══════════════════════════════════════════
+       MAIN FLOW CONTAINER
+    ═══════════════════════════════════════════ */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      position: relative;
+    }
+
+    /* ═══════════════════════════════════════════
+       PHASE BLOCKS
+    ═══════════════════════════════════════════ */
+    .phase {
+      width: 820px;
+      border: 2px solid #2b6cb0;
+      border-radius: 8px;
+      background: white;
+      margin-bottom: 0;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .phase-header {
+      background: #2b6cb0;
+      color: white;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 5px 5px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phase-header .phase-num {
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
+      width: 24px; height: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .phase-body {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ═══════════════════════════════════════════
+       INNER BLOCKS (components inside a phase)
+    ═══════════════════════════════════════════ */
+    .block {
+      border: 1.5px solid #4a90d9;
+      border-radius: 6px;
+      background: #eef5ff;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 130px;
+      position: relative;
+    }
+
+    .block-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1a3a5c;
+      margin-bottom: 4px;
+    }
+
+    .block-sub {
+      font-size: 10px;
+      color: #555;
+      line-height: 1.4;
+    }
+
+    /* colour variants */
+    .block.green  { border-color: #38a169; background: #f0fff4; }
+    .block.green .block-title { color: #276749; }
+
+    .block.orange { border-color: #dd6b20; background: #fffaf0; }
+    .block.orange .block-title { color: #9c4221; }
+
+    .block.purple { border-color: #6b46c1; background: #faf5ff; }
+    .block.purple .block-title { color: #44337a; }
+
+    .block.red    { border-color: #e53e3e; background: #fff5f5; }
+    .block.red .block-title { color: #822727; }
+
+    .block.teal   { border-color: #2c7a7b; background: #e6fffa; }
+    .block.teal .block-title { color: #234e52; }
+
+    /* DATA boxes — show actual data values */
+    .data-box {
+      background: #1a1d2e;
+      color: #a8d8a8;
+      border-radius: 5px;
+      padding: 8px 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      line-height: 1.7;
+      min-width: 190px;
+      flex-shrink: 0;
+    }
+
+    .data-box .key  { color: #90cdf4; }
+    .data-box .val  { color: #fbd38d; }
+    .data-box .hash { color: #68d391; }
+    .data-box .head { color: #fc8181; font-weight: bold; margin-bottom: 3px; display:block; }
+
+    /* ═══════════════════════════════════════════
+       ARROWS BETWEEN PHASES
+    ═══════════════════════════════════════════ */
+    .arrow-down {
+      width: 820px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 36px;
+      position: relative;
+    }
+
+    .arrow-down::before {
+      content: '';
+      position: absolute;
+      left: 50%; top: 0;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 28px;
+      background: #2b6cb0;
+    }
+
+    .arrow-down::after {
+      content: '▼';
+      position: absolute;
+      left: 50%; bottom: 0;
+      transform: translateX(-50%);
+      color: #2b6cb0;
+      font-size: 14px;
+    }
+
+    .arrow-label {
+      position: absolute;
+      left: calc(50% + 12px);
+      top: 6px;
+      font-size: 10px;
+      color: #2b6cb0;
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    /* mini right-arrow between inner blocks */
+    .arr {
+      font-size: 18px;
+      color: #2b6cb0;
+      flex-shrink: 0;
+      font-weight: bold;
+    }
+
+    /* ═══════════════════════════════════════════
+       ACTOR (User)
+    ═══════════════════════════════════════════ */
+    .actor-row {
+      width: 820px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 0;
+    }
+
+    .actor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .actor svg { display: block; }
+    .actor span { font-size: 11px; color: #333; font-weight: 600; }
+
+    .actor-line {
+      flex: 1;
+      height: 2px;
+      background: #2b6cb0;
+      position: relative;
+    }
+
+    .actor-line::after {
+      content: '▶';
+      position: absolute;
+      right: -8px; top: -8px;
+      color: #2b6cb0; font-size: 14px;
+    }
+
+    .actor-desc {
+      font-size: 11px;
+      color: #444;
+      font-style: italic;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESULT BLOCK (final on-chain record)
+    ═══════════════════════════════════════════ */
+    .result-block {
+      width: 820px;
+      border: 2px solid #38a169;
+      border-radius: 8px;
+      background: #f0fff4;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .result-header {
+      background: #38a169;
+      color: white;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-body {
+      padding: 14px 20px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* status badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .badge.ok  { background: #c6f6d5; color: #276749; }
+    .badge.blk { background: #bee3f8; color: #2c5282; }
+
+    /* legend */
+    .legend {
+      width: 820px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #444;
+    }
+
+    .legend-dot {
+      width: 12px; height: 12px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⛓ LandChain — Land Registration Implementation Block</h1>
+  <p class="subtitle">Complete pipeline: User Input → Fog Node Processing → Blockchain Storage</p>
+
+  <div class="flow">
+
+    <!-- ══════════════════════════════════════════
+         ACTOR ROW
+    ══════════════════════════════════════════ -->
+    <div class="actor-row" style="margin-bottom: 10px;">
+      <div class="actor">
+        <svg width="38" height="58" viewBox="0 0 38 58">
+          <circle cx="19" cy="9" r="8" fill="none" stroke="#2b6cb0" stroke-width="2"/>
+          <line x1="19" y1="17" x2="19" y2="38" stroke="#2b6cb0" stroke-width="2"/>
+          <line x1="5"  y1="26" x2="33" y2="26" stroke="#2b6cb0" stroke-width="2"/>
+          <line x1="19" y1="38" x2="7"  y2="54" stroke="#2b6cb0" stroke-width="2"/>
+          <line x1="19" y1="38" x2="31" y2="54" stroke="#2b6cb0" stroke-width="2"/>
+        </svg>
+        <span>Rajan Kumar</span>
+        <span style="font-size:10px;color:#888">(Land Owner)</span>
+      </div>
+      <div class="actor-line"></div>
+      <div class="actor-desc">Submits land registration form via browser at http://localhost:3001</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         PHASE 1 — INPUT
+    ══════════════════════════════════════════ -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">1</div>
+        INPUT PHASE — User submits land details via Frontend (UI Layer)
+      </div>
+      <div class="phase-body">
+        <div class="block">
+          <div class="block-title">Register Land Form</div>
+          <div class="block-sub">index.html<br>Land ID, Owner,<br>Area, Dates</div>
+        </div>
+        <div class="arr">→</div>
+        <div class="data-box">
+          <span class="head">Form Data Submitted</span>
+          <span><span class="key">landId   :</span> <span class="val">"KH-2024-047"</span></span><br>
+          <span><span class="key">ownerName:</span> <span class="val">"Rajan Kumar"</span></span><br>
+          <span><span class="key">address  :</span> <span class="val">"Sarangpur, Punjab"</span></span><br>
+          <span><span class="key">area     :</span> <span class="val">5000 sq.m</span></span><br>
+          <span><span class="key">assignDate:</span> <span class="val">"2020-03-15"</span></span><br>
+          <span><span class="key">purchase :</span> <span class="val">"2024-01-10"</span></span><br>
+          <span><span class="key">neighbors:</span> <span class="val">["KH-034","KH-055"]</span></span>
+        </div>
+        <div class="arr">→</div>
+        <div class="block">
+          <div class="block-title">REST API</div>
+          <div class="block-sub">POST /api/land/register<br>multipart/form-data<br>x-private-key header</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><span class="arrow-label">form data → backend</span></div>
+
+    <!-- ══════════════════════════════════════════
+         PHASE 2 — FOG NODE
+    ══════════════════════════════════════════ -->
+    <div class="phase">
+      <div class="phase-header" style="background:#6b46c1;">
+        <div class="phase-num">2</div>
+        FOG NODE LAYER — Ground-level verification device (fogNode.js)
+        &nbsp;|&nbsp; Node ID: FOG-NODE-001 &nbsp;|&nbsp; Region: PUNJAB-HARYANA
+      </div>
+      <div class="phase-body" style="flex-direction: column; gap: 14px;">
+
+        <!-- Module 1 -->
+        <div style="display:flex; align-items:center; gap:10px; width:100%;">
+          <div class="block orange" style="min-width:150px;">
+            <div class="block-title">MODULE 1</div>
+            <div class="block-sub">Extractor<br>(layoutExtractor.js)<br>OCR + NLP</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="data-box" style="flex:1;">
+            <span class="head">Extracted JSON Output</span>
+            <span><span class="key">landId   :</span> <span class="val">"KH-2024-047"</span> ✓</span><br>
+            <span><span class="key">ownerName:</span> <span class="val">"Rajan Kumar"</span> ✓</span><br>
+            <span><span class="key">area     :</span> <span class="val">5000</span> ✓</span><br>
+            <span><span class="key">isLeased :</span> <span class="val">false</span> ✓</span><br>
+            <span><span class="key">neighbors:</span> <span class="val">["KH-034","KH-055"]</span> ✓</span>
+          </div>
+          <div style="font-size:10px; color:#9c4221; text-align:center; min-width:80px;">
+            NLP cleaning<br>Stop words removed<br>Fields labeled
+          </div>
+        </div>
+
+        <!-- Module 2 -->
+        <div style="display:flex; align-items:center; gap:10px; width:100%;">
+          <div class="block purple" style="min-width:150px;">
+            <div class="block-title">MODULE 2</div>
+            <div class="block-sub">Hasher<br>(merkleHasher.js)<br>MD5 + Merkle Tree</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="data-box" style="flex:1;">
+            <span class="head">MD5 Field Hashes</span>
+            <span><span class="key">landId   :</span> <span class="hash">a3f2c19d8b4e7f2c</span></span><br>
+            <span><span class="key">ownerName:</span> <span class="hash">9d4e71f2c3a8b1d5</span></span><br>
+            <span><span class="key">address  :</span> <span class="hash">b82c44e1f7a3c9d2</span></span><br>
+            <span><span class="key">area     :</span> <span class="hash">4a8f3d926c1e7b0a</span></span><br>
+            <span><span class="key">dates    :</span> <span class="hash">7c91e2b3 / 2b56f8a4</span></span>
+          </div>
+          <div class="arr">→</div>
+          <div class="data-box">
+            <span class="head">Merkle Tree Built</span>
+            <span style="color:#fbd38d">L1+L2 → Hash0</span><br>
+            <span style="color:#fbd38d">L3+L4 → Hash1</span><br>
+            <span style="color:#fbd38d">L5+L6 → Hash2</span><br>
+            <span style="color:#fbd38d">L7+L8 → Hash3</span><br>
+            <span style="color:#68d391; font-weight:bold;">ROOT: 0fb8cc72e3a1...</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="arrow-down"><span class="arrow-label">merkleRoot + extractedData → IPFS</span></div>
+
+    <!-- ══════════════════════════════════════════
+         PHASE 3 — IPFS UPLOAD
+    ══════════════════════════════════════════ -->
+    <div class="phase">
+      <div class="phase-header" style="background:#2c7a7b;">
+        <div class="phase-num">3</div>
+        IPFS UPLOAD PHASE — Decentralized document storage via Pinata Gateway
+      </div>
+      <div class="phase-body">
+        <div class="block teal">
+          <div class="block-title">IPFS Uploader</div>
+          <div class="block-sub">pinata.js<br>uploadJSONToIPFS()<br>Pinata API</div>
+        </div>
+        <div class="arr">→</div>
+        <div class="data-box">
+          <span class="head">Payload Uploaded to IPFS</span>
+          <span><span class="key">landId    :</span> <span class="val">"KH-2024-047"</span></span><br>
+          <span><span class="key">merkleRoot:</span> <span class="hash">0fb8cc72e3a1...</span></span><br>
+          <span><span class="key">fogNodeId :</span> <span class="val">"FOG-NODE-001"</span></span><br>
+          <span><span class="key">processed :</span> <span class="val">"2024-01-10T10:30Z"</span></span><br>
+          <span><span class="key">fieldHash :</span> <span class="hash">{ a3f2..., 9d4e... }</span></span>
+        </div>
+        <div class="arr">→</div>
+        <div class="block teal">
+          <div class="block-title">IPFS CID Returned</div>
+          <div class="block-sub" style="font-family:monospace; font-size:9px; color:#234e52;">
+            LOCAL-a3f2c19d8b4e7f<br><br>
+            (real: QmXoypiz...)<br>
+            Immutable address
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><span class="arrow-label">ipfsHash + merkleRoot → validator</span></div>
+
+    <!-- ══════════════════════════════════════════
+         PHASE 4 — MODULE 3 VALIDATION
+    ══════════════════════════════════════════ -->
+    <div class="phase">
+      <div class="phase-header" style="background:#c05621;">
+        <div class="phase-num">4</div>
+        MODULE 3 — VALIDATOR &amp; ADDER (validator.js) — Two-Phase Process
+      </div>
+      <div class="phase-body" style="flex-direction: column; gap:12px;">
+
+        <!-- Phase 4a: Validation checks -->
+        <div style="display:flex; gap:10px; width:100%; align-items:center;">
+          <div class="block orange" style="min-width:140px;">
+            <div class="block-title">PHASE 4A</div>
+            <div class="block-sub">Schema Validation<br>validateRecord()</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="data-box" style="flex:1;">
+            <span class="head">Validation Checks</span>
+            <span style="color:#68d391">✓ landId present        → "KH-2024-047"</span><br>
+            <span style="color:#68d391">✓ ownerName present     → "Rajan Kumar"</span><br>
+            <span style="color:#68d391">✓ area &gt; 0             → 5000</span><br>
+            <span style="color:#68d391">✓ assignDate &lt; purchase → 2020 &lt; 2024</span><br>
+            <span style="color:#68d391">✓ Merkle root verified  → 0fb8cc72... ✓</span>
+          </div>
+          <div class="block green" style="min-width:110px;">
+            <div class="block-title">✓ VALID</div>
+            <div class="block-sub">All checks<br>passed<br>Proceed</div>
+          </div>
+        </div>
+
+        <!-- Phase 4b: Neighbor resolution -->
+        <div style="display:flex; gap:10px; width:100%; align-items:center;">
+          <div class="block orange" style="min-width:140px;">
+            <div class="block-title">PHASE 4B</div>
+            <div class="block-sub">Neighbor Resolution<br>resolveNeighboringIds()</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="data-box" style="flex:1;">
+            <span class="head">Adjacent Land Parcels Found</span>
+            <span><span class="key">provided  :</span> <span class="val">["KH-2024-034", "KH-2024-055"]</span></span><br>
+            <span><span class="key">on-chain  :</span> <span class="val">verified existing parcels</span></span><br>
+            <span><span class="key">resolved  :</span> <span class="hash">["KH-2024-034", "KH-2024-055"]</span></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="arrow-down"><span class="arrow-label">validated data → Ethereum smart contract</span></div>
+
+    <!-- ══════════════════════════════════════════
+         PHASE 5 — BLOCKCHAIN
+    ══════════════════════════════════════════ -->
+    <div class="phase">
+      <div class="phase-header" style="background:#276749;">
+        <div class="phase-num">5</div>
+        BLOCKCHAIN PHASE — Ethereum Network (LandRegistry.sol Smart Contract)
+      </div>
+      <div class="phase-body">
+        <div class="block green">
+          <div class="block-title">Smart Contract</div>
+          <div class="block-sub">LandRegistry.sol<br>registerLand()<br>function call</div>
+        </div>
+        <div class="arr">→</div>
+        <div class="data-box">
+          <span class="head">contract.registerLand(</span>
+          <span><span class="key"> landId  :</span> <span class="val">"KH-2024-047"</span></span><br>
+          <span><span class="key"> owner   :</span> <span class="val">"Rajan Kumar"</span></span><br>
+          <span><span class="key"> area    :</span> <span class="val">5000</span></span><br>
+          <span><span class="key"> ipfsHash:</span> <span class="hash">LOCAL-a3f2...</span></span><br>
+          <span><span class="key"> merkle  :</span> <span class="hash">0fb8cc72...</span></span><br>
+          <span><span class="key"> neighbors:</span> <span class="val">["KH-034"...]</span></span><br>
+          <span style="color:#fbd38d">)</span>
+        </div>
+        <div class="arr">→</div>
+        <div class="block green">
+          <div class="block-title">Transaction</div>
+          <div class="block-sub" style="font-family:monospace; font-size:9px; color:#276749;">
+            Tx: 0x4a9f3c8d...<br>
+            Block: #1<br>
+            Gas: 185,432<br>
+            Status: ✓ Mined
+          </div>
+        </div>
+        <div class="arr">→</div>
+        <div class="block green">
+          <div class="block-title">Event Emitted</div>
+          <div class="block-sub">LandRegistered<br>landId: KH-2024-047<br>by: 0xf39Fd6...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><span class="arrow-label">tx receipt → frontend</span></div>
+
+    <!-- ══════════════════════════════════════════
+         FINAL RESULT BLOCK
+    ══════════════════════════════════════════ -->
+    <div class="result-block">
+      <div class="result-header">
+        ✅ LAND RECORD SUCCESSFULLY REGISTERED ON BLOCKCHAIN
+      </div>
+      <div class="result-body">
+
+        <div class="data-box" style="flex:1; min-width:220px;">
+          <span class="head">On-Chain Record (landRecords mapping)</span>
+          <span><span class="key">landId      :</span> <span class="val">"KH-2024-047"</span></span><br>
+          <span><span class="key">ownerName   :</span> <span class="val">"Rajan Kumar"</span></span><br>
+          <span><span class="key">ownerAddress:</span> <span class="val">"Sarangpur, Punjab"</span></span><br>
+          <span><span class="key">area        :</span> <span class="val">5000</span></span><br>
+          <span><span class="key">ipfsHash    :</span> <span class="hash">LOCAL-a3f2c19d...</span></span><br>
+          <span><span class="key">merkleRoot  :</span> <span class="hash">0fb8cc72e3a1...</span></span><br>
+          <span><span class="key">isLeased    :</span> <span class="val">false</span></span><br>
+          <span><span class="key">verified    :</span> <span class="val">false (pending govt)</span></span><br>
+          <span><span class="key">timestamp   :</span> <span class="val">2024-01-10T10:30Z</span></span><br>
+          <span><span class="key">neighbors   :</span> <span class="val">["KH-034","KH-055"]</span></span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; justify-content:center;">
+          <div class="data-box">
+            <span class="head">Transaction Receipt</span>
+            <span><span class="key">txHash     :</span> <span class="hash">0x4a9f3c8d...</span></span><br>
+            <span><span class="key">blockNumber:</span> <span class="val">1</span></span><br>
+            <span><span class="key">network    :</span> <span class="val">localhost:8545</span></span><br>
+            <span><span class="key">gasUsed    :</span> <span class="val">185,432</span></span><br>
+            <span><span class="key">status     :</span> <span class="hash">SUCCESS ✓</span></span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge ok">✓ Fog Node Processed</span>
+            <span class="badge ok">✓ Merkle Root Verified</span>
+            <span class="badge blk">⛓ On Blockchain</span>
+            <span class="badge blk">📁 On IPFS</span>
+          </div>
+          <div style="font-size:10px; color:#276749; font-weight:600; margin-top:4px;">
+            ⚠ Next step: Government officer calls<br>
+            &nbsp;&nbsp; /api/land/KH-2024-047/verify<br>
+            &nbsp;&nbsp; to set verified = true
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         LEGEND
+    ══════════════════════════════════════════ -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#eef5ff; border:1.5px solid #4a90d9;"></div>
+        UI / API Layer
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#fffaf0; border:1.5px solid #dd6b20;"></div>
+        Fog Node Processing
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#faf5ff; border:1.5px solid #6b46c1;"></div>
+        Merkle Hashing (Module 2)
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#e6fffa; border:1.5px solid #2c7a7b;"></div>
+        IPFS Storage
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#f0fff4; border:1.5px solid #38a169;"></div>
+        Blockchain / Smart Contract
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#1a1d2e; border:1.5px solid #4a90d9;"></div>
+        Data Values
+      </div>
+    </div>
+
+  </div><!-- /flow -->
+
+</body>
+</html>

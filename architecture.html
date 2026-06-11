@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LandChain System Architecture</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #dce8f0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .page {
+      background: #dce8f0;
+      width: 860px;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #1a3a5c;
+      font-weight: 400;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #1a3a5c;
+      margin-bottom: 30px;
+    }
+
+    .canvas {
+      background: white;
+      border: 1px solid #b0c4d8;
+      padding: 36px 40px 40px 40px;
+      position: relative;
+      width: 100%;
+    }
+
+    /* ── Layer boxes ── */
+    .layer {
+      border: 1.5px solid #333;
+      border-radius: 2px;
+      position: relative;
+      margin-bottom: 0;
+      background: white;
+    }
+
+    .layer-label {
+      position: absolute;
+      top: -11px;
+      left: 10px;
+      background: white;
+      padding: 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Component boxes inside layers ── */
+    .component {
+      border: 1px solid #555;
+      border-radius: 2px;
+      background: #f5f5f5;
+      font-size: 12px;
+      color: #111;
+      text-align: center;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* small fold icon top-right like UML */
+    .component::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 10px; height: 10px;
+      border-left: 1px solid #555;
+      border-bottom: 1px solid #555;
+      background: white;
+    }
+
+    /* ── SVG arrows overlay ── */
+    svg.arrows {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* ── Actor (stick figure) ── */
+    .actor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 12px;
+      color: #111;
+      position: absolute;
+    }
+
+    .actor svg { display: block; }
+
+    /* ─────────────────────────────────────────
+       LAYOUT  (all absolute inside .canvas)
+    ───────────────────────────────────────── */
+
+    /* UI Layer — bottom */
+    #layer-ui {
+      position: absolute;
+      left: 180px; top: 560px;
+      width: 560px; height: 70px;
+      padding: 18px 20px 10px;
+    }
+    #comp-ui {
+      width: 200px; height: 38px;
+      margin: 0 auto;
+    }
+
+    /* Fog Node Layer */
+    #layer-fog {
+      position: absolute;
+      left: 180px; top: 420px;
+      width: 560px; height: 110px;
+      padding: 20px 20px 10px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    #comp-fog { width: 150px; height: 42px; }
+    #comp-ext { width: 150px; height: 42px; }
+    #comp-hash { width: 150px; height: 42px; }
+
+    /* Processing Layer */
+    #layer-proc {
+      position: absolute;
+      left: 180px; top: 260px;
+      width: 560px; height: 130px;
+      padding: 22px 20px 10px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    #comp-val  { width: 150px; height: 42px; }
+    #comp-ipfs { width: 150px; height: 42px; }
+    #comp-eth  { width: 150px; height: 42px; }
+
+    /* Blockchain Layer */
+    #layer-bc {
+      position: absolute;
+      left: 180px; top: 110px;
+      width: 560px; height: 120px;
+      padding: 22px 20px 10px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    #comp-sc   { width: 160px; height: 42px; }
+    #comp-merkle { width: 160px; height: 42px; }
+    #comp-store  { width: 160px; height: 42px; }
+
+    /* canvas height */
+    .canvas { height: 680px; }
+
+    /* Actor position */
+    #actor-user {
+      left: 60px; top: 570px;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>System Architecture</h1>
+
+  <div class="canvas" id="canvas">
+
+    <!-- ── LAYER 1: Blockchain Storage Layer (top) ── -->
+    <div class="layer" id="layer-bc">
+      <span class="layer-label">Blockchain Storage Layer</span>
+      <div class="component" id="comp-sc">Smart Contract<br><small>(LandRegistry.sol)</small></div>
+      <div class="component" id="comp-merkle">Merkle Root<br><small>Verification</small></div>
+      <div class="component" id="comp-store">IPFS Storage<br><small>(Pinata Gateway)</small></div>
+    </div>
+
+    <!-- ── LAYER 2: Processing Layer ── -->
+    <div class="layer" id="layer-proc">
+      <span class="layer-label">Processing Layer</span>
+      <div class="component" id="comp-val">Validator &amp; Adder<br><small>(Module 3)</small></div>
+      <div class="component" id="comp-ipfs">IPFS Uploader<br><small>(Pinata API)</small></div>
+      <div class="component" id="comp-eth">Ethereum Network<br><small>(Sepolia / Local)</small></div>
+    </div>
+
+    <!-- ── LAYER 3: Fog Node Layer ── -->
+    <div class="layer" id="layer-fog">
+      <span class="layer-label">Fog Node Layer (Ground Level)</span>
+      <div class="component" id="comp-fog">Fog Node<br><small>(fogNode.js)</small></div>
+      <div class="component" id="comp-ext">Extractor<br><small>(Module 1 — OCR/NLP)</small></div>
+      <div class="component" id="comp-hash">Hasher<br><small>(Module 2 — Merkle)</small></div>
+    </div>
+
+    <!-- ── LAYER 4: UI Layer (bottom) ── -->
+    <div class="layer" id="layer-ui">
+      <span class="layer-label">UI Layer</span>
+      <div class="component" id="comp-ui">User Interface<br><small>(Frontend + REST API)</small></div>
+    </div>
+
+    <!-- ── Actor ── -->
+    <div class="actor" id="actor-user">
+      <svg width="36" height="56" viewBox="0 0 36 56">
+        <!-- head -->
+        <circle cx="18" cy="9" r="8" fill="none" stroke="#111" stroke-width="1.5"/>
+        <!-- body -->
+        <line x1="18" y1="17" x2="18" y2="38" stroke="#111" stroke-width="1.5"/>
+        <!-- arms -->
+        <line x1="4"  y1="26" x2="32" y2="26" stroke="#111" stroke-width="1.5"/>
+        <!-- legs -->
+        <line x1="18" y1="38" x2="6"  y2="54" stroke="#111" stroke-width="1.5"/>
+        <line x1="18" y1="38" x2="30" y2="54" stroke="#111" stroke-width="1.5"/>
+      </svg>
+      <span style="margin-top:4px">User / Officer</span>
+    </div>
+
+    <!-- ── SVG Arrows ── -->
+    <svg class="arrows" id="arrows">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8"
+                refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#333"/>
+        </marker>
+        <marker id="arrow-blue" markerWidth="8" markerHeight="8"
+                refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#2b6cb0"/>
+        </marker>
+      </defs>
+    </svg>
+
+  </div><!-- /canvas -->
+</div>
+
+<script>
+// Draw arrows dynamically based on element positions
+// so they always connect correctly regardless of layout shifts.
+
+function getCenter(el, canvas) {
+  const er = el.getBoundingClientRect();
+  const cr = canvas.getBoundingClientRect();
+  return {
+    x: er.left - cr.left + er.width / 2,
+    y: er.top  - cr.top  + er.height / 2,
+    top:    er.top  - cr.top,
+    bottom: er.top  - cr.top + er.height,
+    left:   er.left - cr.left,
+    right:  er.left - cr.left + er.width,
+  };
+}
+
+function line(svg, x1, y1, x2, y2, color = "#333", dash = "") {
+  const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  l.setAttribute("x1", x1); l.setAttribute("y1", y1);
+  l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+  l.setAttribute("stroke", color);
+  l.setAttribute("stroke-width", "1.4");
+  l.setAttribute("marker-end", color === "#2b6cb0" ? "url(#arrow-blue)" : "url(#arrow)");
+  if (dash) l.setAttribute("stroke-dasharray", dash);
+  svg.appendChild(l);
+}
+
+function label(svg, x, y, text, color = "#555") {
+  const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  t.setAttribute("x", x); t.setAttribute("y", y);
+  t.setAttribute("font-size", "10");
+  t.setAttribute("fill", color);
+  t.setAttribute("text-anchor", "middle");
+  t.textContent = text;
+  svg.appendChild(t);
+}
+
+window.addEventListener("load", () => {
+  const canvas = document.getElementById("canvas");
+  const svg    = document.getElementById("arrows");
+
+  const ui     = getCenter(document.getElementById("comp-ui"),     canvas);
+  const fog    = getCenter(document.getElementById("comp-fog"),    canvas);
+  const ext    = getCenter(document.getElementById("comp-ext"),    canvas);
+  const hash   = getCenter(document.getElementById("comp-hash"),   canvas);
+  const val    = getCenter(document.getElementById("comp-val"),    canvas);
+  const ipfs   = getCenter(document.getElementById("comp-ipfs"),   canvas);
+  const eth    = getCenter(document.getElementById("comp-eth"),    canvas);
+  const sc     = getCenter(document.getElementById("comp-sc"),     canvas);
+  const merkle = getCenter(document.getElementById("comp-merkle"), canvas);
+  const store  = getCenter(document.getElementById("comp-store"),  canvas);
+  const actor  = getCenter(document.getElementById("actor-user"),  canvas);
+  const layerUI = getCenter(document.getElementById("layer-ui"),   canvas);
+
+  // User → UI Layer
+  line(svg, actor.right - 10, actor.y, ui.left, ui.y, "#333");
+  label(svg, (actor.right + ui.left) / 2, actor.y - 6, "Submit / View");
+
+  // UI → Fog Node
+  line(svg, ui.x, ui.top, fog.x, fog.bottom, "#333");
+  label(svg, ui.x + 30, (ui.top + fog.bottom) / 2, "API Request");
+
+  // Fog Node → Extractor (internal, horizontal)
+  line(svg, fog.right, fog.y, ext.left, ext.y, "#333");
+
+  // Extractor → Hasher (internal, horizontal)
+  line(svg, ext.right, ext.y, hash.left, hash.y, "#333");
+
+  // Hasher → Validator (up to processing layer)
+  line(svg, hash.x, hash.top, val.x, val.bottom, "#333");
+  label(svg, hash.x + 40, (hash.top + val.bottom) / 2, "Hashed JSON");
+
+  // Validator → IPFS Uploader (horizontal)
+  line(svg, val.right, val.y, ipfs.left, ipfs.y, "#333");
+  label(svg, (val.right + ipfs.left) / 2, val.y - 7, "Validated Data");
+
+  // IPFS Uploader → Ethereum (horizontal)
+  line(svg, ipfs.right, ipfs.y, eth.left, eth.y, "#333");
+  label(svg, (ipfs.right + eth.left) / 2, ipfs.y - 7, "IPFS CID");
+
+  // Validator → Smart Contract (up)
+  line(svg, val.x, val.top, sc.x, sc.bottom, "#2b6cb0");
+  label(svg, val.x - 30, (val.top + sc.bottom) / 2, "registerLand()", "#2b6cb0");
+
+  // IPFS Uploader → IPFS Storage (up)
+  line(svg, ipfs.x, ipfs.top, store.x, store.bottom, "#2b6cb0");
+  label(svg, ipfs.x + 40, (ipfs.top + store.bottom) / 2, "Pin to IPFS", "#2b6cb0");
+
+  // Ethereum → Smart Contract (up, slight offset)
+  line(svg, eth.x, eth.top, merkle.x, merkle.bottom, "#2b6cb0");
+  label(svg, eth.x + 40, (eth.top + merkle.bottom) / 2, "Tx + Verify", "#2b6cb0");
+
+  // Smart Contract ↔ Merkle Root (horizontal, blockchain layer)
+  line(svg, sc.right, sc.y, merkle.left, merkle.y, "#333");
+
+  // Merkle Root ↔ IPFS Storage (horizontal)
+  line(svg, merkle.right, merkle.y, store.left, store.y, "#333");
+
+  // Smart Contract → UI (return path, curved via left side)
+  // Use a path for the curved return arrow
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  const sx = sc.left - 10, sy = sc.y;
+  const ex = layerUI.left + 10, ey = layerUI.y;
+  const cx1 = sx - 60, cy1 = sy;
+  const cx2 = ex - 60, cy2 = ey;
+  path.setAttribute("d", `M${sx},${sy} C${cx1},${cy1} ${cx2},${cy2} ${ex},${ey}`);
+  path.setAttribute("stroke", "#888");
+  path.setAttribute("stroke-width", "1.4");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke-dasharray", "5,3");
+  path.setAttribute("marker-end", "url(#arrow)");
+  svg.appendChild(path);
+  label(svg, sx - 55, (sy + ey) / 2, "Tx Receipt / Record", "#888");
+});
+</script>
+</body>
+</html>
